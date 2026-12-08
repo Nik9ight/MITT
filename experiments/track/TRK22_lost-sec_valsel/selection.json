@@ -1,0 +1,365 @@
+{
+ "rule": "RESEARCH_LOG step 24: max val mean HOTA over lost_sec; exact ties -> closest to 5 s, then smaller; val only",
+ "grid": [
+  3.0,
+  4.0,
+  5.0,
+  6.0,
+  7.0,
+  8.0,
+  10.0,
+  12.0,
+  15.0,
+  20.0
+ ],
+ "gate": {
+  "lost5": 64.44453190598851,
+  "trk21_nms03": 64.44453190598851,
+  "ok": true
+ },
+ "curve": {
+  "3": {
+   "mean_HOTA": 64.25513542286814,
+   "n_ids": {
+    "intraoperative": 18,
+    "intracorporeal": 136,
+    "visibility": 276
+   },
+   "intraoperative": {
+    "HOTA": 64.46142465384388,
+    "DetA": 66.27440167738182,
+    "AssA": 62.75651693850964,
+    "IDF1": 81.99383926071128
+   },
+   "intracorporeal": {
+    "HOTA": 60.809025077453896,
+    "DetA": 66.28854059375719,
+    "AssA": 55.864757436728674,
+    "IDF1": 73.74684962195464
+   },
+   "visibility": {
+    "HOTA": 67.49495653730662,
+    "DetA": 66.27440167738182,
+    "AssA": 68.98133645234208,
+    "IDF1": 83.07196863623635
+   }
+  },
+  "4": {
+   "mean_HOTA": 64.51587789709383,
+   "n_ids": {
+    "intraoperative": 18,
+    "intracorporeal": 113,
+    "visibility": 240
+   },
+   "intraoperative": {
+    "HOTA": 64.38323782513652,
+    "DetA": 66.28596888531077,
+    "AssA": 62.59592708283398,
+    "IDF1": 81.67319529938443
+   },
+   "intracorporeal": {
+    "HOTA": 61.102229544593165,
+    "DetA": 66.2798601639963,
+    "AssA": 56.41162305541395,
+    "IDF1": 73.99272523782876
+   },
+   "visibility": {
+    "HOTA": 68.06216632155181,
+    "DetA": 66.32560366723028,
+    "AssA": 70.08326057129905,
+    "IDF1": 84.24734191382205
+   }
+  },
+  "5": {
+   "mean_HOTA": 64.44453190598851,
+   "n_ids": {
+    "intraoperative": 18,
+    "intracorporeal": 103,
+    "visibility": 215
+   },
+   "intraoperative": {
+    "HOTA": 64.10584399093938,
+    "DetA": 66.43362184342854,
+    "AssA": 61.91860045126531,
+    "IDF1": 81.10599078341014
+   },
+   "intracorporeal": {
+    "HOTA": 61.65428483342538,
+    "DetA": 66.42751023844104,
+    "AssA": 57.315069045871745,
+    "IDF1": 74.57059069962297
+   },
+   "visibility": {
+    "HOTA": 67.57346689360077,
+    "DetA": 66.47326303445507,
+    "AssA": 68.91523878031866,
+    "IDF1": 83.4939254294093
+   }
+  },
+  "6": {
+   "mean_HOTA": 66.993035381874,
+   "n_ids": {
+    "intraoperative": 17,
+    "intracorporeal": 77,
+    "visibility": 195
+   },
+   "intraoperative": {
+    "HOTA": 67.87585599321541,
+    "DetA": 66.49857992832648,
+    "AssA": 69.35723635289793,
+    "IDF1": 87.03419399860432
+   },
+   "intracorporeal": {
+    "HOTA": 66.57385031214876,
+    "DetA": 66.49632639202089,
+    "AssA": 66.76330498412837,
+    "IDF1": 83.6427076064201
+   },
+   "visibility": {
+    "HOTA": 66.52939984025781,
+    "DetA": 66.54591398442106,
+    "AssA": 66.7561990273284,
+    "IDF1": 80.82344731332867
+   }
+  },
+  "7": {
+   "mean_HOTA": 67.01026326149493,
+   "n_ids": {
+    "intraoperative": 17,
+    "intracorporeal": 76,
+    "visibility": 185
+   },
+   "intraoperative": {
+    "HOTA": 67.8429336856811,
+    "DetA": 66.4861830677782,
+    "AssA": 69.3031761041314,
+    "IDF1": 87.0002093364036
+   },
+   "intracorporeal": {
+    "HOTA": 67.05692784277217,
+    "DetA": 66.48392992390572,
+    "AssA": 67.73911181534612,
+    "IDF1": 85.01849138231805
+   },
+   "visibility": {
+    "HOTA": 66.13092825603154,
+    "DetA": 66.53350735707347,
+    "AssA": 65.9594872269776,
+    "IDF1": 79.92463889470379
+   }
+  },
+  "8": {
+   "mean_HOTA": 66.2045599377678,
+   "n_ids": {
+    "intraoperative": 17,
+    "intracorporeal": 75,
+    "visibility": 173
+   },
+   "intraoperative": {
+    "HOTA": 67.86681766497232,
+    "DetA": 66.49635275667215,
+    "AssA": 69.34138102487071,
+    "IDF1": 87.01597711574688
+   },
+   "intracorporeal": {
+    "HOTA": 67.06729770470112,
+    "DetA": 66.49410018308139,
+    "AssA": 67.7497409403356,
+    "IDF1": 85.02058187399707
+   },
+   "visibility": {
+    "HOTA": 63.67956444362996,
+    "DetA": 66.54367880356847,
+    "AssA": 61.181972025781114,
+    "IDF1": 74.61103746598758
+   }
+  },
+  "10": {
+   "mean_HOTA": 62.17900453531314,
+   "n_ids": {
+    "intraoperative": 17,
+    "intracorporeal": 79,
+    "visibility": 160
+   },
+   "intraoperative": {
+    "HOTA": 62.11808496258085,
+    "DetA": 66.5859293675195,
+    "AssA": 58.001714828365294,
+    "IDF1": 77.23820804013098
+   },
+   "intracorporeal": {
+    "HOTA": 61.562882071602054,
+    "DetA": 66.58239325860234,
+    "AssA": 56.995416664879684,
+    "IDF1": 75.27346199400822
+   },
+   "visibility": {
+    "HOTA": 62.85604657175651,
+    "DetA": 66.61253961234357,
+    "AssA": 59.56087694942978,
+    "IDF1": 73.6570751759214
+   }
+  },
+  "12": {
+   "mean_HOTA": 65.23778964802796,
+   "n_ids": {
+    "intraoperative": 17,
+    "intracorporeal": 75,
+    "visibility": 148
+   },
+   "intraoperative": {
+    "HOTA": 67.55494473724521,
+    "DetA": 66.49771286912298,
+    "AssA": 68.70529216039596,
+    "IDF1": 86.7191308586949
+   },
+   "intracorporeal": {
+    "HOTA": 66.42504067323249,
+    "DetA": 66.49546580680341,
+    "AssA": 66.45339149775174,
+    "IDF1": 84.29556375792187
+   },
+   "visibility": {
+    "HOTA": 61.73338353360618,
+    "DetA": 66.54496859874635,
+    "AssA": 57.505322937229266,
+    "IDF1": 72.05237133505119
+   }
+  },
+  "15": {
+   "mean_HOTA": 61.02190489414419,
+   "n_ids": {
+    "intraoperative": 17,
+    "intracorporeal": 76,
+    "visibility": 133
+   },
+   "intraoperative": {
+    "HOTA": 62.00993581753603,
+    "DetA": 66.5231712202898,
+    "AssA": 57.850938091498385,
+    "IDF1": 76.72491819257814
+   },
+   "intracorporeal": {
+    "HOTA": 61.54840521282473,
+    "DetA": 66.52445504155915,
+    "AssA": 57.01342029143828,
+    "IDF1": 75.0818074218478
+   },
+   "visibility": {
+    "HOTA": 59.50737365207181,
+    "DetA": 66.5510265932634,
+    "AssA": 53.427303223589185,
+    "IDF1": 68.5093643389264
+   }
+  },
+  "20": {
+   "mean_HOTA": 60.34220078331892,
+   "n_ids": {
+    "intraoperative": 17,
+    "intracorporeal": 76,
+    "visibility": 122
+   },
+   "intraoperative": {
+    "HOTA": 61.98978459322115,
+    "DetA": 66.53518849673603,
+    "AssA": 57.80299463403463,
+    "IDF1": 76.67362560890744
+   },
+   "intracorporeal": {
+    "HOTA": 61.52928756022437,
+    "DetA": 66.53647294369283,
+    "AssA": 56.967796742950426,
+    "IDF1": 75.0313152400835
+   },
+   "visibility": {
+    "HOTA": 57.507530196511226,
+    "DetA": 66.56304383759112,
+    "AssA": 49.85577469571712,
+    "IDF1": 65.34446764091858
+   }
+  }
+ },
+ "winner_lost_sec": 7.0,
+ "winner_val": 67.01026326149493,
+ "paper_value_val": 64.44453190598851,
+ "winner_x25": {
+  "val_x25": 67.01026326149493,
+  "diff": 0.0,
+  "ok": true
+ },
+ "pipeline_params": {
+  "w_dir": 0.25,
+  "match_thresh": 0.8,
+  "rec_thresh": 1.0,
+  "same_dir": 0.1,
+  "new_thresh": 0.7,
+  "interp_sec": 0.8,
+  "iop_bank": [
+   3,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "cls_pen": null,
+  "st_gap": 3.0,
+  "st_cls": true,
+  "st_iop": false,
+  "st_icorp": 30.0,
+  "st_op": 0.2,
+  "st_op_unit": "vis",
+  "kf_sec": 1.0,
+  "ema_sec": true,
+  "lost_sec": 7.0
+ },
+ "det_nms_iou": 0.3,
+ "caches": {
+  "val": "CACHE18_val-dets-dirfeat_DET07-nms03-DIR02",
+  "test_dets": "CACHE19_test-dets_DET07-nms03",
+  "test_dirfeat": "CACHE20_test-dirfeat_DET07-nms03-DIR02",
+  "note": "test caches at NMS 0.3 are reserved and built only for the user-requested final evaluation"
+ },
+ "test": {
+  "name": "pipeline_TRK22",
+  "tracker_fps": 25.0,
+  "mean_HOTA": 58.40055231210635,
+  "n_ids": {
+   "intraoperative": 72,
+   "intracorporeal": 289,
+   "visibility": 642
+  },
+  "n_dets": 28331,
+  "caches": {
+   "test_dets": "CACHE19_test-dets_DET07-nms03",
+   "test_dirfeat": "CACHE20_test-dirfeat_DET07-nms03-DIR02",
+   "val": "CACHE18_val-dets-dirfeat_DET07-nms03-DIR02"
+  },
+  "intraoperative": {
+   "HOTA": 60.205794094494415,
+   "DetA": 68.43789201601095,
+   "AssA": 52.986096052080065,
+   "LocA": 84.896654214323,
+   "IDF1": 74.75010715816546,
+   "IDSW": 585
+  },
+  "intracorporeal": {
+   "HOTA": 54.6688580613367,
+   "DetA": 68.42799510020863,
+   "AssA": 43.70510098148214,
+   "LocA": 84.89124772574277,
+   "IDF1": 62.206600942991855,
+   "IDSW": 589
+  },
+  "visibility": {
+   "HOTA": 60.327004780487925,
+   "DetA": 68.42820835440287,
+   "AssA": 53.299957273637,
+   "LocA": 84.89143700427407,
+   "IDF1": 70.23746249464209,
+   "IDSW": 472
+  },
+  "note": "scored once (step 26, user-requested final evaluation); headline whatever its score"
+ }
+}

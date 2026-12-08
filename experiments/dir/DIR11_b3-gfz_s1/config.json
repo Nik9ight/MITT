@@ -1,0 +1,20 @@
+{
+ "name": "DIR11_b3-gfz_s1",
+ "pad": 0.5,
+ "resize": "letterbox",
+ "batch": 32,
+ "epochs": 132,
+ "patience": 20,
+ "lr": 0.0003,
+ "workers": 8,
+ "balance": "within_class",
+ "weight_cap": 10.0,
+ "geom": false,
+ "attn": "global",
+ "supcon": 0.0,
+ "tau": 0.07,
+ "gfz": true,
+ "seed": 1,
+ "resume": false,
+ "limit": 0
+}

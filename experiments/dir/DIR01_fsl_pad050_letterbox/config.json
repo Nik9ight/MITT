@@ -1,0 +1,10 @@
+{
+ "name": "fsl_pad050_letterbox",
+ "pad": 0.5,
+ "resize": "letterbox",
+ "batch": 32,
+ "epochs": 132,
+ "patience": 20,
+ "lr": 0.0003,
+ "workers": 8
+}

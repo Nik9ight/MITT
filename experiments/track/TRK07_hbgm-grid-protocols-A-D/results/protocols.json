@@ -1,0 +1,215 @@
+{
+ "A": "g_w_dir0.5_match_thresh0.6_rec_thresh0.5_same_dir0.1_new_thresh0.7_interp_sec0.8",
+ "B": "g_w_dir0.5_match_thresh0.8_rec_thresh0.25_same_dir0.25_new_thresh0.6_interp_sec0.8",
+ "D": "g_w_dir0.75_match_thresh0.6_rec_thresh1.0_same_dir0.1_new_thresh0.7_interp_sec0.8",
+ "C_folds": {
+  "VID01": "g_w_dir0.75_match_thresh0.6_rec_thresh1.0_same_dir0.1_new_thresh0.7_interp_sec0.8",
+  "VID06": "g_w_dir0.75_match_thresh0.6_rec_thresh1.0_same_dir0.1_new_thresh0.7_interp_sec0.8",
+  "VID07": "g_w_dir0.75_match_thresh0.6_rec_thresh1.0_same_dir0.1_new_thresh0.7_interp_sec0.8",
+  "VID111": "g_w_dir0.75_match_thresh0.8_rec_thresh1.0_same_dir0.1_new_thresh0.7_interp_sec0.8",
+  "VID12": "g_w_dir0.75_match_thresh0.6_rec_thresh1.0_same_dir0.1_new_thresh0.7_interp_sec0.8",
+  "VID25": "g_w_dir0.75_match_thresh0.6_rec_thresh1.0_same_dir0.1_new_thresh0.7_interp_sec0.8",
+  "VID39": "g_w_dir0.75_match_thresh0.9_rec_thresh1.0_same_dir0.1_new_thresh0.7_interp_sec0.8",
+  "VID92": "g_w_dir0.75_match_thresh0.6_rec_thresh1.0_same_dir0.1_new_thresh0.7_interp_sec0.8"
+ },
+ "results": {
+  "A  val-tuned (headline)": {
+   "per": {
+    "intraoperative": {
+     "HOTA": 45.40610885435063,
+     "DetA": 66.10588244895649,
+     "AssA": 31.24192554926917,
+     "LocA": 84.27789782946154
+    },
+    "intracorporeal": {
+     "HOTA": 44.04232882791813,
+     "DetA": 66.09945401278154,
+     "AssA": 29.387415094035934,
+     "LocA": 84.27761252327308
+    },
+    "visibility": {
+     "HOTA": 57.745227501896835,
+     "DetA": 66.11513646701593,
+     "AssA": 50.594891745342515,
+     "LocA": 84.27280067721524
+    }
+   },
+   "mean": 49.064555061388525
+  },
+  "B  defaults": {
+   "per": {
+    "intraoperative": {
+     "HOTA": 40.44879895889129,
+     "DetA": 65.63774191207318,
+     "AssA": 24.96803092193648,
+     "LocA": 84.22412811754235
+    },
+    "intracorporeal": {
+     "HOTA": 39.942648841016975,
+     "DetA": 65.61469826508839,
+     "AssA": 24.365327224358975,
+     "LocA": 84.21192716435834
+    },
+    "visibility": {
+     "HOTA": 55.12228469324418,
+     "DetA": 65.64111155223297,
+     "AssA": 46.46933076785443,
+     "LocA": 84.21518053335113
+    }
+   },
+   "mean": 45.17124416438415
+  },
+  "C  leave-one-video-out": {
+   "per": {
+    "intraoperative": {
+     "HOTA": 47.52975054729028,
+     "DetA": 65.83711085737275,
+     "AssA": 34.347726008812245,
+     "LocA": 84.2760755724659
+    },
+    "intracorporeal": {
+     "HOTA": 46.19581004947849,
+     "DetA": 65.78083073766446,
+     "AssA": 32.47634204448436,
+     "LocA": 84.2709057587555
+    },
+    "visibility": {
+     "HOTA": 57.20858507279427,
+     "DetA": 65.80055099434642,
+     "AssA": 49.88916448323941,
+     "LocA": 84.25526486980183
+    }
+   },
+   "mean": 50.311381889854346
+  },
+  "D  test-tuned (upper bound)": {
+   "per": {
+    "intraoperative": {
+     "HOTA": 48.3769433362237,
+     "DetA": 65.822474485826,
+     "AssA": 35.586086728983496,
+     "LocA": 84.27559310717257
+    },
+    "intracorporeal": {
+     "HOTA": 46.69878698813285,
+     "DetA": 65.79747566962017,
+     "AssA": 33.18001363690139,
+     "LocA": 84.27148173956424
+    },
+    "visibility": {
+     "HOTA": 57.4199284078358,
+     "DetA": 65.80545943593134,
+     "AssA": 50.25416422072344,
+     "LocA": 84.25681228191907
+    }
+   },
+   "mean": 50.831886244064115
+  }
+ },
+ "A_full": {
+  "intraoperative": {
+   "HOTA": 45.40610885435063,
+   "DetA": 66.10588244895649,
+   "AssA": 31.24192554926917,
+   "LocA": 84.27789782946154,
+   "MOTA": 72.7578849103154,
+   "IDF1": 47.54528970157095,
+   "IDSW": 1190,
+   "Frag": 2328
+  },
+  "intracorporeal": {
+   "HOTA": 44.04232882791813,
+   "DetA": 66.09945401278154,
+   "AssA": 29.387415094035934,
+   "LocA": 84.27761252327308,
+   "MOTA": 72.68120290724812,
+   "IDF1": 45.06092291006457,
+   "IDSW": 1213,
+   "Frag": 2189
+  },
+  "visibility": {
+   "HOTA": 57.745227501896835,
+   "DetA": 66.11513646701593,
+   "AssA": 50.594891745342515,
+   "LocA": 84.27280067721524,
+   "MOTA": 73.41801693672068,
+   "IDF1": 66.98639190631937,
+   "IDSW": 992,
+   "Frag": 1637
+  },
+  "mean_HOTA": 49.064555061388525,
+  "params": {
+   "w_dir": 0.5,
+   "w_conf": 0.0,
+   "match_thresh": 0.6,
+   "t_high": 0.5,
+   "t_low": 0.1,
+   "new_thresh": 0.7,
+   "second_assoc": true,
+   "rec_thresh": 0.5,
+   "same_dir": 0.1,
+   "ema": 0.9,
+   "lost_sec": 5.0,
+   "interp_sec": 0.8
+  },
+  "n_dets": 29015,
+  "n_ids": {
+   "intraoperative": 181,
+   "intracorporeal": 690,
+   "visibility": 1312
+  }
+ },
+ "D_full": {
+  "intraoperative": {
+   "HOTA": 48.3769433362237,
+   "DetA": 65.822474485826,
+   "AssA": 35.586086728983496,
+   "LocA": 84.27559310717257,
+   "MOTA": 72.39447889577916,
+   "IDF1": 54.22801566932325,
+   "IDSW": 1132,
+   "Frag": 2328
+  },
+  "intracorporeal": {
+   "HOTA": 46.69878698813285,
+   "DetA": 65.79747566962017,
+   "AssA": 33.18001363690139,
+   "LocA": 84.27148173956424,
+   "MOTA": 72.27778889111156,
+   "IDF1": 50.898284479265165,
+   "IDSW": 1167,
+   "Frag": 2189
+  },
+  "visibility": {
+   "HOTA": 57.4199284078358,
+   "DetA": 65.80545943593134,
+   "AssA": 50.25416422072344,
+   "LocA": 84.25681228191907,
+   "MOTA": 72.91791691671668,
+   "IDF1": 66.18262866405512,
+   "IDSW": 975,
+   "Frag": 1635
+  },
+  "mean_HOTA": 50.831886244064115,
+  "params": {
+   "w_dir": 0.75,
+   "w_conf": 0.0,
+   "match_thresh": 0.6,
+   "t_high": 0.5,
+   "t_low": 0.1,
+   "new_thresh": 0.7,
+   "second_assoc": true,
+   "rec_thresh": 1.0,
+   "same_dir": 0.1,
+   "ema": 0.9,
+   "lost_sec": 5.0,
+   "interp_sec": 0.8
+  },
+  "n_dets": 29230,
+  "n_ids": {
+   "intraoperative": 134,
+   "intracorporeal": 600,
+   "visibility": 1214
+  }
+ }
+}

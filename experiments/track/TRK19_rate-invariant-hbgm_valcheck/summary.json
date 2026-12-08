@@ -1,0 +1,239 @@
+{
+ "rule": "RESEARCH_LOG step 20: adopt RI iff C1 and C2 pass; val only",
+ "candidate": {
+  "kf_sec": 1.0,
+  "ema_sec": true
+ },
+ "base_params": {
+  "w_dir": 0.25,
+  "match_thresh": 0.8,
+  "rec_thresh": 1.0,
+  "same_dir": 0.1,
+  "new_thresh": 0.7,
+  "interp_sec": 0.8,
+  "iop_bank": [
+   3,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "cls_pen": null,
+  "st_gap": 3.0,
+  "st_cls": true,
+  "st_iop": false,
+  "st_icorp": 30.0,
+  "st_op": 0.2,
+  "st_op_unit": "vis"
+ },
+ "caches": {
+  "test_dets": "CACHE12_test-dets_DET07",
+  "test_dirfeat": "CACHE13_test-dirfeat_DET07-DIR02",
+  "val": "CACHE09_val-dets-dirfeat_DET07-DIR02"
+ },
+ "C1": {
+  "trk16_val": 66.82862570443979,
+  "trk16_1fps": 66.82862570443979,
+  "RI_1fps": 66.82862570443979,
+  "mot_files_identical": true,
+  "pass": true
+ },
+ "C2": {
+  "RI_x25": 66.82862990677494,
+  "RI_1fps": 66.82862570443979,
+  "tol": 0.5,
+  "diff": 4.202335148306702e-06,
+  "pass": true
+ },
+ "adopted": true,
+ "runs": {
+  "trk16_1fps": {
+   "mean_HOTA": 66.82862570443979,
+   "tracker_fps": 1.0,
+   "n_ids": {
+    "intraoperative": 19,
+    "intracorporeal": 82,
+    "visibility": 204
+   },
+   "intraoperative": {
+    "HOTA": 67.79748298065122,
+    "DetA": 66.3585261266895,
+    "AssA": 69.34195566762712,
+    "IDF1": 86.96136442742778,
+    "IDSW": 115
+   },
+   "intracorporeal": {
+    "HOTA": 66.23505687627451,
+    "DetA": 66.34804705289199,
+    "AssA": 66.23509376484392,
+    "IDF1": 82.64531848242255,
+    "IDSW": 121
+   },
+   "visibility": {
+    "HOTA": 66.45333725639362,
+    "DetA": 66.40437383178295,
+    "AssA": 66.74470202701022,
+    "IDF1": 80.82144100243647,
+    "IDSW": 105
+   }
+  },
+  "RI_1fps": {
+   "mean_HOTA": 66.82862570443979,
+   "tracker_fps": 1.0,
+   "n_ids": {
+    "intraoperative": 19,
+    "intracorporeal": 82,
+    "visibility": 204
+   },
+   "intraoperative": {
+    "HOTA": 67.79748298065122,
+    "DetA": 66.3585261266895,
+    "AssA": 69.34195566762712,
+    "IDF1": 86.96136442742778,
+    "IDSW": 115
+   },
+   "intracorporeal": {
+    "HOTA": 66.23505687627451,
+    "DetA": 66.34804705289199,
+    "AssA": 66.23509376484392,
+    "IDF1": 82.64531848242255,
+    "IDSW": 121
+   },
+   "visibility": {
+    "HOTA": 66.45333725639362,
+    "DetA": 66.40437383178295,
+    "AssA": 66.74470202701022,
+    "IDF1": 80.82144100243647,
+    "IDSW": 105
+   }
+  },
+  "RI_x25": {
+   "mean_HOTA": 66.82862990677494,
+   "tracker_fps": 25.0,
+   "n_ids": {
+    "intraoperative": 19,
+    "intracorporeal": 83,
+    "visibility": 204
+   },
+   "intraoperative": {
+    "HOTA": 67.79748298065122,
+    "DetA": 66.3585261266895,
+    "AssA": 69.34195566762712,
+    "IDF1": 86.96136442742778,
+    "IDSW": 115
+   },
+   "intracorporeal": {
+    "HOTA": 66.23506948327996,
+    "DetA": 66.34804705289199,
+    "AssA": 66.23511993070747,
+    "IDF1": 82.64531848242255,
+    "IDSW": 121
+   },
+   "visibility": {
+    "HOTA": 66.45333725639362,
+    "DetA": 66.40437383178295,
+    "AssA": 66.74470202701022,
+    "IDF1": 80.82144100243647,
+    "IDSW": 105
+   }
+  },
+  "trk16_x25": {
+   "mean_HOTA": 62.63142932226905,
+   "tracker_fps": 25.0,
+   "n_ids": {
+    "intraoperative": 19,
+    "intracorporeal": 129,
+    "visibility": 217
+   },
+   "intraoperative": {
+    "HOTA": 65.21815280253062,
+    "DetA": 66.03697130028571,
+    "AssA": 64.48252891967607,
+    "IDF1": 83.02672683096148,
+    "IDSW": 119
+   },
+   "intracorporeal": {
+    "HOTA": 56.9081038147915,
+    "DetA": 66.07623157673788,
+    "AssA": 49.05263299612494,
+    "IDF1": 64.65810482471363,
+    "IDSW": 145
+   },
+   "visibility": {
+    "HOTA": 65.76803134948504,
+    "DetA": 66.0851192578318,
+    "AssA": 65.70538107818149,
+    "IDF1": 79.7500867754252,
+    "IDSW": 110
+   }
+  },
+  "kf_only_x25": {
+   "mean_HOTA": 63.40169373794692,
+   "tracker_fps": 25.0,
+   "n_ids": {
+    "intraoperative": 19,
+    "intracorporeal": 119,
+    "visibility": 213
+   },
+   "intraoperative": {
+    "HOTA": 65.29059267555228,
+    "DetA": 66.25527918068875,
+    "AssA": 64.41102579176409,
+    "IDF1": 83.36118072960178,
+    "IDSW": 114
+   },
+   "intracorporeal": {
+    "HOTA": 58.984747353596454,
+    "DetA": 66.2947520322212,
+    "AssA": 52.54422156809977,
+    "IDF1": 71.06655527708159,
+    "IDSW": 134
+   },
+   "visibility": {
+    "HOTA": 65.92974118469203,
+    "DetA": 66.30366443215502,
+    "AssA": 65.80672801996555,
+    "IDF1": 80.14480646059593,
+    "IDSW": 103
+   }
+  },
+  "ema_only_x25": {
+   "mean_HOTA": 64.87380642443837,
+   "tracker_fps": 25.0,
+   "n_ids": {
+    "intraoperative": 19,
+    "intracorporeal": 95,
+    "visibility": 211
+   },
+   "intraoperative": {
+    "HOTA": 64.27155656753388,
+    "DetA": 66.10870384008776,
+    "AssA": 62.546873799381,
+    "IDF1": 82.28349190916036,
+    "IDSW": 126
+   },
+   "intracorporeal": {
+    "HOTA": 64.04186272529545,
+    "DetA": 66.1195661142066,
+    "AssA": 62.122318872507265,
+    "IDF1": 79.88054726022641,
+    "IDSW": 137
+   },
+   "visibility": {
+    "HOTA": 66.30799998048579,
+    "DetA": 66.1481571036915,
+    "AssA": 66.7157334456717,
+    "IDF1": 80.45003125217029,
+    "IDSW": 112
+   }
+  }
+ },
+ "report_only": [
+  "trk16_x25",
+  "kf_only_x25",
+  "ema_only_x25"
+ ],
+ "test": "not run (step 20 is val only; test once, only when the user asks for the final evaluation)"
+}

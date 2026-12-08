@@ -1,0 +1,226 @@
+# SurgiTrack reproduction — workspace map
+
+Reproducing and then improving **SurgiTrack** (Nwoye & Padoy, *MedIA* 2025) on **CholecTrack20**.
+Paper: `../surgitrack_repo/surgi_track.pdf`. Dataset: `../data >/`, **read-only** (never written; see "Dataset safety").
+
+| File | What it is |
+|---|---|
+| **`EXPERIMENTS.md`** | Registry: every experiment's ID, inputs, outputs, headline result and status. **Start here.** |
+| **`RESEARCH_LOG.md`** | Narrative: findings, decisions, and the reasoning behind every experiment (§ numbers are cited everywhere). |
+| `README.md` | This map. |
+
+## Layout
+
+```
+work/
+├── scripts/            all code; scripts/paths.py is the ONLY place that defines locations
+├── external/           third-party code + pretrained weights (unmodified, except TrackEval's numpy-2 patch)
+│   ├── TrackEval/  cholectrack20_repo/  ByteTrack/  BoT-SORT/
+│   └── pretrained/     yolo11m.pt (COCO), yolo26n.pt (Ultralytics AMP check)
+├── data_prep/          derived from the dataset, regenerable, no learned models
+│   ├── gt_mot/         TrackEval ground truth, 3 perspectives × train/val/test (+ frame_map.txt per sequence)
+│   ├── yolo_datasets/  YD1_misfiled-labels, YD2_remap, YD3_remap-neg  (YOLO format, images are symlinks)
+│   ├── oob/            "Out of Body" screen segments per test video (+ template.png)
+│   ├── gmc/            per-frame camera-motion warps for BoT-SORT (test)
+│   └── verification/   dataset_verification.json, remap_check/ videos, snapshots/ (dataset integrity)
+├── experiments/        one folder per experiment, ID-prefixed (see below)
+│   ├── det/            DETnn  detector training runs (Ultralytics run folders + train.log + eval_test.log)
+│   ├── dir/            DIRnn  direction-estimator training runs
+│   ├── cache/          CACHEnn precomputed model outputs (detections, direction features)
+│   ├── track/          TRKnn  tracking runs; each folder is a TrackEval "trackers root"
+│   └── analysis/       ANAnn  analyses of other experiments
+└── meta/               reorganisation script + manifest (old path → new path)
+```
+
+## Naming convention
+
+`<STAGE><NN>_<short-description>` — e.g. `DET04_yolo11m-640_remap`, `TRK07_hbgm-grid-protocols-A-D`.
+
+- **IDs are never reused or renumbered.** Failed or aborted runs keep their ID and say so (`DET02_..._aborted-oom`).
+- **Lineage is in the name** when an experiment consumes others: `CACHE02_test-dirfeat_DET04-DIR01` = features from
+  estimator DIR01 on detections of DET04. `ANA01_errors_TRK07-A` = analysis of config A from TRK07.
+- `YDn` = YOLO datasets in `data_prep/yolo_datasets/`.
+- The **current pipeline** (which detector / estimator / caches are "live") is set in `scripts/paths.py`, not in scripts.
+
+Inside a tracking experiment: `TRKnn_x/CholecTrack20-<perspective>-<split>/<tracker>/data/VIDxx.txt` (MOT format, the
+layout TrackEval expects) and `TRKnn_x/results/<split>/<tracker>.json|.pkl` (combined metrics / per-sequence HOTA).
+
+## Adding an experiment
+
+1. Take the next free ID for the stage (see `EXPERIMENTS.md`).
+2. Run with that name, e.g. `train_det.py --name DET06_...`, `train_direction.py --name DIR02_...`,
+   `run_hbgm.py --exp TRK08_... --name <tracker>`, `run_tracker.py <bytetrack|botsort> --exp TRKnn_...`,
+   `run_eval.py --trackers TRKnn_... --tracker <name>`.
+3. Add a row to `EXPERIMENTS.md` and an entry to `RESEARCH_LOG.md` §6.
+4. If it becomes part of the pipeline, point the constant in `scripts/paths.py` at it.
+
+## Where do I find …
+
+| I want … | Look in |
+|---|---|
+| the headline result | `experiments/track/TRK22_lost-sec_valsel/` (`selection.json` with `pipeline_params` and `test`, `final_test/`, `notes.md`): 60.2 / 54.7 / 60.3. TRK16's pipeline + RI keyframes (TRK19) + step 21 tracker fixes (TRK20) + NMS 0.3 and `lost_sec` 7 s (TRK21/22). Previous: `TRK16_stitch-operator-grasper/` ← `TRK15_…` ← `TRK13_clean-reselection/` |
+| the chosen detector weights | `experiments/det/DET07_yolo11l-640_remap/weights/best.pt` (selected on val tracking HOTA, TRK13) |
+| the direction estimator | `experiments/dir/DIR02_fsl_pad050_letterbox_wcbal/best.pt` (+ `train.log`, `metrics.csv`, test results) |
+| detections / features for tracking | `experiments/cache/CACHE12…`, `CACHE13…` (test, 25 fps), `CACHE09…` (val, 1 fps). Older experiments used CACHE01–06; pass `--test-dets/--test-dirfeat/--val-cache` to reproduce them |
+| any tracker's scores | `experiments/track/TRKnn_*/results/` or re-score with `scripts/run_eval.py` |
+| the A–D protocol table | `experiments/track/TRK07_hbgm-grid-protocols-A-D/results/protocols.json` |
+| which label file belongs to which video | `scripts/labels.py` (VID30 frames ↔ VID31.json; VID31 excluded) |
+| where an old path went | `meta/reorg_manifest_2026-10-25.json` |
+
+## Test-set rule
+
+No test leakage (user rule, `RESEARCH_LOG.md` §2.10): **the test set is for final testing only, never for gaining performance.**
+- Everything is developed, selected and accepted on val (preferably val **tracking** HOTA) or train cross-validation.
+- No test run after each step: test is scored once, at the end of a development cycle, when the user asks for it
+  (`grid_stitch.py --score-test`).
+- No test breakdowns or diagnostics of any kind, and test numbers are never cited as evidence for a design.
+
+## Dataset safety
+
+Every script opens the dataset read-only. Before and after any long pass, take a snapshot of all 22783 dataset files'
+size + mtime and compare:
+`python scripts/dataset_snapshot.py data_prep/verification/snapshots/<before>.tsv` …
+`python scripts/dataset_snapshot.py <before>.tsv <after>.tsv` → must print `DATASET UNCHANGED`.
+
+Environment: conda env `surgitrack` (`/home/imran/anaconda3/envs/surgitrack/bin/python`), RTX 4070 12 GB.
+Pinned packages: `requirements.txt` (pipeline, Python 3.11, CUDA 12.8 torch); `requirements-download.txt` (Synapse download only).
+
+## Vast.ai: retrain the TRK22 models
+
+Download and extract the ZIP dataset with `download_dataset_s3.sh`. By default it selects the newest `.zip`
+by S3 LastModified under `s3://imran-cse499b/datasets/cholectrack20-archives/`, the destination used by
+`temp_zip_upload_dataset.sh`. The local destination defaults to `/workspace/cholectrack20`.
+The script installs AWS CLI if missing and uses your cloud machine's AWS credentials:
+
+```bash
+# If credentials are not configured, enter them interactively on the cloud machine.
+bash download_dataset_s3.sh --configure --dest /workspace/cholectrack20
+
+# With existing credentials: download the newest ZIP and extract it.
+bash download_dataset_s3.sh --dest /workspace/cholectrack20
+
+# For a reproducible choice, pass the exact S3 ZIP URI printed by the uploader.
+bash download_dataset_s3.sh --source s3://imran-cse499b/datasets/cholectrack20-archives/YOUR_ARCHIVE.zip
+
+# Optional: extract only train/val (the whole ZIP is still downloaded).
+bash download_dataset_s3.sh --train-val-only --dest /workspace/cholectrack20
+
+# The original unarchived download remains available explicitly.
+bash download_dataset_s3.sh --loose --dest /workspace/cholectrack20
+```
+
+Use `--profile NAME` / `--region REGION` if needed, and `--dry-run` to show the selected ZIP without downloading it.
+`--setup-only` installs the CLI without downloading data. ZIP discovery needs `s3:ListBucket`; an explicit ZIP URI
+needs `s3:GetObject` for the archive (and KMS decrypt permission when applicable). No archive is assumed to exist:
+if the archive prefix is empty, upload a ZIP first or supply its actual URI.
+
+To create the first archive from the loose S3 dataset, keep both shell scripts together and run:
+
+```bash
+bash temp_zip_upload_dataset.sh --data /workspace/cholectrack20
+# Add --configure if AWS credentials have not been configured on this machine.
+```
+
+This downloads and validates the full dataset from `s3://imran-cse499b/datasets/cholectrack20/`,
+then creates and verifies a ZIP outside the dataset directory and uploads it under a unique name to
+`s3://imran-cse499b/datasets/cholectrack20-archives/`. A failed download stops the workflow before archiving
+or uploading. It retains both the downloaded data and local ZIP. Allow space for both; `--profile` and
+`--region` apply to download and upload, and `--source` overrides the loose dataset prefix.
+
+ZIP mode checks the S3 size, CRCs and SHA-256 when the uploader's `sha256` metadata is available. Completed archives
+are cached in `.vast/dataset-archives/` and reused after checking their identity and local SHA-256. An interrupted
+object transfer restarts; it does not resume at a byte offset. ZIPs may contain a single `cholectrack20/` wrapper or
+flat Training/Validation folders. Extraction places those folders directly under `--dest`, rejects unsafe paths,
+symlinks and duplicate entries, preserves identical existing files, and refuses to overwrite different data.
+Use a fresh destination when switching to an archive with changed files. Allow disk space for both compressed and
+extracted data; the ZIP stays cached. `--train-val-only` reduces extracted size, not ZIP transfer size.
+
+`--loose` retains the original [AWS CLI sync workflow](https://docs.aws.amazon.com/cli/latest/reference/s3/sync.html)
+with default source `s3://imran-cse499b/datasets/cholectrack20/`. This mode can update existing local files to match S3.
+Neither mode uploads, deletes remote objects, or deletes local-only files. Finish acquisition before training;
+the downloader and training script share a process lock when run from the same project.
+
+After acquisition, the script checks all annotated training and validation frame paths, split counts and the
+corrected VID30 label file. Logs and installer files go in `.vast/`, outside the dataset. AWS keys are never embedded
+in the script; `--configure` prompts in the cloud terminal outside the download log. The shell file remains standalone
+and can run before the GPU/Python training setup.
+
+Upload this project to an Ubuntu/Debian x86_64 NVIDIA GPU instance, and upload CholecTrack20's `Training/` and
+`Validation/` folders to a separate dataset directory. Preserve `Training/VID31/VID31.json`: the label loader uses it
+for VID30 validation frames and excludes VID31 from training. Historical trained weights, caches and test videos are
+not required. The original training used an RTX 4070 with 12 GB VRAM; the script checks CUDA with a real GPU operation.
+Provide enough disk for the dataset, Python/CUDA packages, generated datasets and checkpoints.
+
+From the project root:
+
+```bash
+# Install Ubuntu packages, Python 3.11.15, requirements.txt, TrackEval and generic pretrained weights.
+bash setup_vast.sh --setup-only
+
+# tmux keeps training running after SSH disconnects (installed by setup).
+tmux new -s surgitrack
+bash setup_vast.sh --skip-setup --data /workspace/cholectrack20
+
+# After an interrupted run, continue the same experiment without changing its recipe.
+bash setup_vast.sh --skip-setup --resume --data /workspace/cholectrack20
+```
+
+Alternatively, `bash setup_vast.sh --data /workspace/cholectrack20` performs setup and training in one invocation.
+The script needs root/passwordless sudo for apt during setup. It installs an isolated `.venv311`, leaves the host
+driver alone, stops on dependency errors or OOM, and never silently changes pinned versions or batch sizes.
+Dependency versions come from `requirements.txt`; TrackEval import dependencies are specified in the shell file.
+The bootstrap uses [uv's managed Python installation](https://docs.astral.sh/uv/guides/install-python/).
+The supported environment is a [Vast Linux Docker instance](https://docs.vast.ai/guides/instances/docker-environment).
+
+`scripts/paths.py` accepts `SURGITRACK_DATA` and `SURGITRACK_WORK`; the shell sets both. Training/data preparation and
+snapshots use that shared dataset path. The shell is part of this project and is not a standalone substitute for its
+Python code and configuration files. Keep `experiments/track/TRK22_lost-sec_valsel/selection.json` when uploading.
+
+The registered cloud runs are `DET17_vast-trk22_s0`, `DIR13_vast-trk22_s0`, `CACHE37_val-vast-trk22_s0` and
+`TRK29_vast-trk22_s0`. New runs refuse existing output directories. Resume requires an unchanged run manifest,
+environment, dataset snapshot and code; it skips completed stages and resumes saved checkpoints. An interruption
+before the first checkpoint may require new experiment IDs, registered in both logs and configured in `paths.VAST_RUNS`.
+Incomplete feature caches are retained under an `.incomplete-<time>` suffix and regenerated.
+
+Training is sequential: YOLO11l at 640 px / batch 16 / up to 60 epochs / patience 15 / seed 0, then DIR02's
+EfficientNet-B0 recipe at batch 32 / up to 132 epochs / patience 20 / seed 0 with within-class loss balancing.
+Both initialize from generic pretrained weights. The runner builds fresh validation caches at NMS IoU 0.3, applies
+the fixed TRK22 tracker parameters, and reports validation HOTA. It does not tune or score the test set.
+Fresh training need not equal the historical 67.0103 validation HOTA.
+
+To use detector batch **32**, pass `--det-batch 32`. Direction training already uses batch 32.
+This selects separate IDs DET18 / DIR14 / CACHE38 / TRK30 in `paths.VAST_RUNS`; both models start from their
+generic pretrained weights. The existing batch-16 outputs are retained. Changing files does not change an active
+process, and the detector's checkpoint resume restores its saved settings, so stop the old training with Ctrl+C
+and wait for the shell prompt before updating the source and launching this fresh experiment.
+
+For an already configured cloud project, upload `surgitrack_batch32_update.tar.gz` into the project directory,
+then run (using the user's dataset location):
+
+```bash
+cd /workspace/surgitrack_work
+tar -czf .vast/source-before-batch32-$(date -u +%Y%m%dT%H%M%SZ).tar.gz setup_vast.sh scripts
+tar -xzf surgitrack_batch32_update.tar.gz
+bash setup_vast.sh --skip-setup --det-batch 32 --data /workspace/surgitrack_work/cholectrack20
+
+# Resume this batch-32 experiment after a later interruption, with unchanged code/settings.
+bash setup_vast.sh --skip-setup --det-batch 32 --resume --data /workspace/surgitrack_work/cholectrack20
+```
+
+The update contains only `setup_vast.sh`, `scripts/paths.py`, `scripts/vast_retrain.py` and
+`scripts/test_vast_retrain.py`. The source backup matters: resuming the pre-update batch-16 run requires
+restoring its original source files to satisfy the manifest check. Batch 32 increases GPU memory use and changes
+the historical detector recipe; validation HOTA must be measured. OOM still stops without reducing the batch.
+Batch-32 results go to `experiments/track/TRK30_vast-trk22_b32_s0/summary.json`.
+
+Outputs to save before deleting the instance:
+
+- `experiments/det/DET17_vast-trk22_s0/` and `experiments/dir/DIR13_vast-trk22_s0/`: weights, configs and training logs.
+- `experiments/cache/CACHE37_val-vast-trk22_s0/`: validation detections/features plus input weight hashes.
+- `experiments/track/TRK29_vast-trk22_s0/`: manifest, dataset snapshots, metrics and `summary.json`.
+- `.vast/`: setup/run logs, environment package list, TrackEval revision and bootstrap assets.
+
+If the original patched `external/TrackEval/` is supplied, setup preserves it except for the NumPy alias compatibility
+patch. Otherwise it clones official upstream and records the commit and source hashes; this does not establish that
+the evaluator revision matches the historical run. Source data is read-only, with `DATASET UNCHANGED` required after
+the run. Setup/training must be validated on the actual cloud instance; no local CUDA training is implied.

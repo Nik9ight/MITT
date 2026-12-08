@@ -1,0 +1,295 @@
+{
+ "rule": "max over the grid of val mean HOTA; ties -> earlier candidate; val only",
+ "table": {
+  "C0": {
+   "grid": "val_C0_DET07",
+   "score": 66.82862570443979,
+   "config": "g_w_dir0.25_match_thresh0.8_rec_thresh1.0_same_dir0.1_new_thresh0.7_interp_sec0.8",
+   "params": {
+    "w_dir": 0.25,
+    "w_conf": 0.0,
+    "match_thresh": 0.8,
+    "t_high": 0.5,
+    "t_low": 0.1,
+    "new_thresh": 0.7,
+    "second_assoc": true,
+    "rec_thresh": 1.0,
+    "same_dir": 0.1,
+    "ema": 0.9,
+    "lost_sec": 5.0,
+    "interp_sec": 0.8,
+    "iop_bank": [
+     3,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "birth_conf": null,
+    "ensemble": "wavg",
+    "lam": 0.5,
+    "ctr_gate": 0.15,
+    "cls_pen": null,
+    "st_gap": 3.0,
+    "st_cls": true,
+    "st_ctr": 0.15,
+    "st_iop": false,
+    "st_icorp": 30.0,
+    "st_ev": 1.0,
+    "st_op": 0.2,
+    "st_op_unit": "vis"
+   },
+   "caches": {
+    "test_dets": "CACHE12_test-dets_DET07",
+    "test_dirfeat": "CACHE13_test-dirfeat_DET07-DIR02",
+    "val": "CACHE09_val-dets-dirfeat_DET07-DIR02"
+   },
+   "n_ids": {
+    "intraoperative": 19,
+    "intracorporeal": 82,
+    "visibility": 204
+   },
+   "intraoperative": {
+    "HOTA": 67.79748298065122,
+    "DetA": 66.3585261266895,
+    "AssA": 69.34195566762712,
+    "LocA": 84.16576359917826,
+    "IDF1": 86.96136442742778
+   },
+   "intracorporeal": {
+    "HOTA": 66.23505687627451,
+    "DetA": 66.34804705289199,
+    "AssA": 66.23509376484392,
+    "LocA": 84.16168280424715,
+    "IDF1": 82.64531848242255
+   },
+   "visibility": {
+    "HOTA": 66.45333725639362,
+    "DetA": 66.40437383178295,
+    "AssA": 66.74470202701022,
+    "LocA": 84.16420356911743,
+    "IDF1": 80.82144100243647
+   }
+  },
+  "C1": {
+   "grid": "val_C1_DET07-tta",
+   "score": 64.92362725837377,
+   "config": "g_w_dir0.75_match_thresh0.6_rec_thresh0.25_same_dir0.1_new_thresh0.7_interp_sec0.8",
+   "params": {
+    "w_dir": 0.75,
+    "w_conf": 0.0,
+    "match_thresh": 0.6,
+    "t_high": 0.5,
+    "t_low": 0.1,
+    "new_thresh": 0.7,
+    "second_assoc": true,
+    "rec_thresh": 0.25,
+    "same_dir": 0.1,
+    "ema": 0.9,
+    "lost_sec": 5.0,
+    "interp_sec": 0.8,
+    "iop_bank": [
+     3,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "birth_conf": null,
+    "ensemble": "wavg",
+    "lam": 0.5,
+    "ctr_gate": 0.15,
+    "cls_pen": null,
+    "st_gap": 3.0,
+    "st_cls": true,
+    "st_ctr": 0.15,
+    "st_iop": false,
+    "st_icorp": 30.0,
+    "st_ev": 1.0,
+    "st_op": 0.2,
+    "st_op_unit": "vis"
+   },
+   "caches": {
+    "test_dets": "CACHE12_test-dets_DET07",
+    "test_dirfeat": "CACHE13_test-dirfeat_DET07-DIR02",
+    "val": "CACHE14_val-dets-dirfeat_DET07tta-DIR02"
+   },
+   "n_ids": {
+    "intraoperative": 27,
+    "intracorporeal": 126,
+    "visibility": 241
+   },
+   "intraoperative": {
+    "HOTA": 67.75159761670425,
+    "DetA": 65.96720966123272,
+    "AssA": 69.65265749834401,
+    "LocA": 84.0497346283418,
+    "IDF1": 86.92690237754616
+   },
+   "intracorporeal": {
+    "HOTA": 61.1607486517075,
+    "DetA": 65.96569945326961,
+    "AssA": 56.759861575853854,
+    "LocA": 84.0486638789491,
+    "IDF1": 74.10586552217453
+   },
+   "visibility": {
+    "HOTA": 65.8585355067096,
+    "DetA": 65.98125769576045,
+    "AssA": 65.96772443733265,
+    "LocA": 84.04880282395489,
+    "IDF1": 79.81470127392875
+   }
+  },
+  "C2": {
+   "grid": "val_C2_wbf-DET05-DET07",
+   "score": 64.38588119763095,
+   "config": "g_w_dir0.5_match_thresh0.6_rec_thresh1.0_same_dir0.1_new_thresh0.5_interp_sec0.8",
+   "params": {
+    "w_dir": 0.5,
+    "w_conf": 0.0,
+    "match_thresh": 0.6,
+    "t_high": 0.5,
+    "t_low": 0.1,
+    "new_thresh": 0.5,
+    "second_assoc": true,
+    "rec_thresh": 1.0,
+    "same_dir": 0.1,
+    "ema": 0.9,
+    "lost_sec": 5.0,
+    "interp_sec": 0.8,
+    "iop_bank": [
+     3,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "birth_conf": null,
+    "ensemble": "wavg",
+    "lam": 0.5,
+    "ctr_gate": 0.15,
+    "cls_pen": null,
+    "st_gap": 3.0,
+    "st_cls": true,
+    "st_ctr": 0.15,
+    "st_iop": false,
+    "st_icorp": 30.0,
+    "st_ev": 1.0,
+    "st_op": 0.2,
+    "st_op_unit": "vis"
+   },
+   "caches": {
+    "test_dets": "CACHE12_test-dets_DET07",
+    "test_dirfeat": "CACHE13_test-dirfeat_DET07-DIR02",
+    "val": "CACHE15_val-dets-dirfeat_WBF-DET05-DET07-DIR02"
+   },
+   "n_ids": {
+    "intraoperative": 19,
+    "intracorporeal": 75,
+    "visibility": 205
+   },
+   "intraoperative": {
+    "HOTA": 66.42326145306178,
+    "DetA": 64.66980318854718,
+    "AssA": 68.29355686058365,
+    "LocA": 84.73233977950828,
+    "IDF1": 85.83678719451193
+   },
+   "intracorporeal": {
+    "HOTA": 62.06200290679833,
+    "DetA": 64.66478118636655,
+    "AssA": 59.61581403954308,
+    "LocA": 84.73430634733494,
+    "IDF1": 76.80434471916536
+   },
+   "visibility": {
+    "HOTA": 64.67237923303276,
+    "DetA": 64.69109542588377,
+    "AssA": 64.86376357830717,
+    "LocA": 84.730912816856,
+    "IDF1": 78.84807774760611
+   }
+  },
+  "C3": {
+   "grid": "val_C3_wbf-DET04-07",
+   "score": 64.21119133933,
+   "config": "g_w_dir0.75_match_thresh0.6_rec_thresh0.5_same_dir0.1_new_thresh0.5_interp_sec0.8",
+   "params": {
+    "w_dir": 0.75,
+    "w_conf": 0.0,
+    "match_thresh": 0.6,
+    "t_high": 0.5,
+    "t_low": 0.1,
+    "new_thresh": 0.5,
+    "second_assoc": true,
+    "rec_thresh": 0.5,
+    "same_dir": 0.1,
+    "ema": 0.9,
+    "lost_sec": 5.0,
+    "interp_sec": 0.8,
+    "iop_bank": [
+     3,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "birth_conf": null,
+    "ensemble": "wavg",
+    "lam": 0.5,
+    "ctr_gate": 0.15,
+    "cls_pen": null,
+    "st_gap": 3.0,
+    "st_cls": true,
+    "st_ctr": 0.15,
+    "st_iop": false,
+    "st_icorp": 30.0,
+    "st_ev": 1.0,
+    "st_op": 0.2,
+    "st_op_unit": "vis"
+   },
+   "caches": {
+    "test_dets": "CACHE12_test-dets_DET07",
+    "test_dirfeat": "CACHE13_test-dirfeat_DET07-DIR02",
+    "val": "CACHE16_val-dets-dirfeat_WBF-DET04-05-06-07-DIR02"
+   },
+   "n_ids": {
+    "intraoperative": 18,
+    "intracorporeal": 71,
+    "visibility": 206
+   },
+   "intraoperative": {
+    "HOTA": 66.62717823258858,
+    "DetA": 65.03648441449761,
+    "AssA": 68.31588303021606,
+    "LocA": 84.90397187617961,
+    "IDF1": 86.41284864128487
+   },
+   "intracorporeal": {
+    "HOTA": 61.6609127362066,
+    "DetA": 65.07226118806287,
+    "AssA": 58.465547091528315,
+    "LocA": 84.90250906246594,
+    "IDF1": 75.80124758012475
+   },
+   "visibility": {
+    "HOTA": 64.34548304919478,
+    "DetA": 65.09309614129366,
+    "AssA": 63.802266179966104,
+    "LocA": 84.90321746235446,
+    "IDF1": 78.7552878755288
+   }
+  }
+ },
+ "winner": "C0",
+ "test": "not run (val selection only; test only on the user's request for the final evaluation)"
+}

@@ -1,0 +1,12 @@
+path: /home/imran/Desktop/Surgi_Track/work/data_prep/yolo_datasets/YD2_remap
+train: images/train
+val: images/val
+
+names:
+  0: grasper
+  1: bipolar
+  2: hook
+  3: scissors
+  4: clipper
+  5: irrigator
+  6: specimen-bag

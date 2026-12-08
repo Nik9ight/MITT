@@ -1,0 +1,13 @@
+{
+ "name": "DIR02_fsl_pad050_letterbox_wcbal",
+ "pad": 0.5,
+ "resize": "letterbox",
+ "batch": 32,
+ "epochs": 132,
+ "patience": 20,
+ "lr": 0.0003,
+ "workers": 8,
+ "balance": "within_class",
+ "weight_cap": 10.0,
+ "geom": false
+}

@@ -1,0 +1,145 @@
+{
+ "note": "VAL ONLY. Fixed TRK13 tracker config with the TRK15/TRK16 post-processing on every val cache (upstream-model robustness). The tracker config was selected for CACHE09 only.",
+ "results": {
+  "CACHE03_val-dets-dirfeat_DET04-DIR01": {
+   "base": {
+    "intraoperative": 62.0690644226292,
+    "intracorporeal": 59.22800988551158,
+    "visibility": 62.90459900888018,
+    "mean": 61.40055777234031
+   },
+   "S1+S2": {
+    "intraoperative": 62.132975041490546,
+    "intracorporeal": 60.1517532258499,
+    "visibility": 63.394819597346384,
+    "mean": 61.89318262156228
+   },
+   "S1+S2+S4": {
+    "intraoperative": 64.61922061010313,
+    "intracorporeal": 59.500243039993215,
+    "visibility": 63.394819597346384,
+    "mean": 62.50476108248091
+   }
+  },
+  "CACHE06_val-dets-dirfeat_DET06-DIR01": {
+   "base": {
+    "intraoperative": 61.55547437496737,
+    "intracorporeal": 55.10621858476945,
+    "visibility": 64.35819763638493,
+    "mean": 60.33996353204058
+   },
+   "S1+S2": {
+    "intraoperative": 61.55547437496737,
+    "intracorporeal": 58.52448456511794,
+    "visibility": 65.29533884657384,
+    "mean": 61.79176592888638
+   },
+   "S1+S2+S4": {
+    "intraoperative": 64.58409897043319,
+    "intracorporeal": 57.96661658587995,
+    "visibility": 65.29533884657384,
+    "mean": 62.61535146762899
+   }
+  },
+  "CACHE07_val-dets-dirfeat_DET05-DIR01": {
+   "base": {
+    "intraoperative": 65.88193243961639,
+    "intracorporeal": 57.97824328045138,
+    "visibility": 64.05544195328336,
+    "mean": 62.638539224450376
+   },
+   "S1+S2": {
+    "intraoperative": 65.88193243961639,
+    "intracorporeal": 60.93423269571579,
+    "visibility": 64.8770878217159,
+    "mean": 63.8977509856827
+   },
+   "S1+S2+S4": {
+    "intraoperative": 66.43462250286267,
+    "intracorporeal": 60.836228796734545,
+    "visibility": 64.8770878217159,
+    "mean": 64.04931304043771
+   }
+  },
+  "CACHE08_val-dets-dirfeat_DET07-DIR01": {
+   "base": {
+    "intraoperative": 66.85621631976336,
+    "intracorporeal": 59.184451053216094,
+    "visibility": 65.88966285310335,
+    "mean": 63.976776742027596
+   },
+   "S1+S2": {
+    "intraoperative": 66.8885410724977,
+    "intracorporeal": 63.958563313915874,
+    "visibility": 66.28112543447851,
+    "mean": 65.70940994029736
+   },
+   "S1+S2+S4": {
+    "intraoperative": 67.32661430505127,
+    "intracorporeal": 63.708446876035254,
+    "visibility": 66.28112543447851,
+    "mean": 65.77206220518833
+   }
+  },
+  "CACHE09_val-dets-dirfeat_DET07-DIR02": {
+   "base": {
+    "intraoperative": 67.19840693288819,
+    "intracorporeal": 60.6991033428068,
+    "visibility": 66.26628010989955,
+    "mean": 64.72126346186485
+   },
+   "S1+S2": {
+    "intraoperative": 67.2298652117132,
+    "intracorporeal": 66.24538830323,
+    "visibility": 66.45333725639362,
+    "mean": 66.6428635904456
+   },
+   "S1+S2+S4": {
+    "intraoperative": 67.79748298065122,
+    "intracorporeal": 66.23505687627451,
+    "visibility": 66.45333725639362,
+    "mean": 66.82862570443979
+   }
+  },
+  "CACHE10_val-dets-dirfeat_DET07-DIR03": {
+   "base": {
+    "intraoperative": 66.97124813825722,
+    "intracorporeal": 58.93922202466698,
+    "visibility": 66.02211099788944,
+    "mean": 63.97752705360455
+   },
+   "S1+S2": {
+    "intraoperative": 66.96594423792955,
+    "intracorporeal": 62.35287947066783,
+    "visibility": 66.27579642570849,
+    "mean": 65.1982067114353
+   },
+   "S1+S2+S4": {
+    "intraoperative": 66.97141323334071,
+    "intracorporeal": 62.32824556979584,
+    "visibility": 66.27579642570849,
+    "mean": 65.19181840961501
+   }
+  },
+  "CACHE11_val-dets-dirfeat_DET07-DIR04": {
+   "base": {
+    "intraoperative": 66.74458349370799,
+    "intracorporeal": 57.483744535492,
+    "visibility": 65.42795465023184,
+    "mean": 63.218760893143944
+   },
+   "S1+S2": {
+    "intraoperative": 66.78182497458386,
+    "intracorporeal": 64.27492999983532,
+    "visibility": 65.52097273539694,
+    "mean": 65.52590923660536
+   },
+   "S1+S2+S4": {
+    "intraoperative": 67.35788764141137,
+    "intracorporeal": 64.20827448161246,
+    "visibility": 65.52097273539694,
+    "mean": 65.69571161947358
+   }
+  }
+ }
+}

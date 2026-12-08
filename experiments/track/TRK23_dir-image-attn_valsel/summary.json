@@ -1,0 +1,174 @@
+{
+ "rule": "RESEARCH_LOG step 25 (pre-registered): max over the 486 base grid of val mean HOTA, pipeline fixed otherwise; DIR05 only if strictly higher; val only",
+ "gate": {
+  "config": "g_w_dir0.25_match_thresh0.8_rec_thresh1.0_same_dir0.1_new_thresh0.7_interp_sec0.8",
+  "got": 67.01026326149493,
+  "expected": 67.01026326149493,
+  "ok": true
+ },
+ "winner": "C0",
+ "winner_estimator": "DIR02_fsl_pad050_letterbox_wcbal",
+ "decision": "DIR02 wins (or ties) on val: pipeline stays TRK22",
+ "scores": {
+  "C0": {
+   "estimator": "DIR02_fsl_pad050_letterbox_wcbal",
+   "val_cache": "CACHE18_val-dets-dirfeat_DET07-nms03-DIR02",
+   "best_val": 67.01026326149493,
+   "best_config": "g_w_dir0.25_match_thresh0.8_rec_thresh1.0_same_dir0.1_new_thresh0.7_interp_sec0.8",
+   "intraoperative": {
+    "HOTA": 67.8429336856811,
+    "DetA": 66.4861830677782,
+    "AssA": 69.3031761041314,
+    "LocA": 84.16533655177855,
+    "IDF1": 87.0002093364036
+   },
+   "intracorporeal": {
+    "HOTA": 67.05692784277217,
+    "DetA": 66.48392992390572,
+    "AssA": 67.73911181534612,
+    "LocA": 84.16470116565642,
+    "IDF1": 85.01849138231805
+   },
+   "visibility": {
+    "HOTA": 66.13092825603154,
+    "DetA": 66.53350735707347,
+    "AssA": 65.9594872269776,
+    "LocA": 84.16334085670113,
+    "IDF1": 79.92463889470379
+   },
+   "n_ids": {
+    "intraoperative": 17,
+    "intracorporeal": 76,
+    "visibility": 185
+   }
+  },
+  "C1": {
+   "estimator": "DIR05_fsl_pad050_letterbox_wcbal_attnimg",
+   "val_cache": "CACHE21_val-dets-dirfeat_DET07-nms03-DIR05",
+   "best_val": 64.81537475785247,
+   "best_config": "g_w_dir0.75_match_thresh0.9_rec_thresh0.5_same_dir0.1_new_thresh0.7_interp_sec0.8",
+   "intraoperative": {
+    "HOTA": 66.91228964360644,
+    "DetA": 66.36508813035643,
+    "AssA": 67.54146177488526,
+    "LocA": 84.11892518249385,
+    "IDF1": 86.01491185283255
+   },
+   "intracorporeal": {
+    "HOTA": 63.201269089747726,
+    "DetA": 66.34275476962046,
+    "AssA": 60.287242861058466,
+    "LocA": 84.1186596874437,
+    "IDF1": 77.6391889066964
+   },
+   "visibility": {
+    "HOTA": 64.33256554020322,
+    "DetA": 66.36421869936908,
+    "AssA": 62.607502389415046,
+    "LocA": 84.11851211409889,
+    "IDF1": 77.33259006341021
+   },
+   "n_ids": {
+    "intraoperative": 18,
+    "intracorporeal": 70,
+    "visibility": 156
+   }
+  }
+ },
+ "new_pipeline_params": null,
+ "report_only": {
+  "operator_mAP_val": {
+   "C0": {
+    "epochs": 55,
+    "best_epoch": 35,
+    "grasper_mAP": 0.8686480684752124,
+    "AP_MSLH": 0.992606253407994,
+    "AP_ASRH": 0.964863183736655,
+    "AP_MSRH": 0.648474768280988
+   },
+   "C1": {
+    "epochs": 23,
+    "best_epoch": 3,
+    "grasper_mAP": 0.8609920445026654,
+    "AP_MSLH": 0.995855303615552,
+    "AP_ASRH": 0.9445912481670555,
+    "AP_MSRH": 0.6425295817253887
+   }
+  },
+  "feature_spectrum_val": {
+   "C0": {
+    "n": 9192,
+    "dim": 256,
+    "raw_sv_rel_top12": [
+     1.0,
+     0.570289,
+     0.394751,
+     0.008733,
+     0.001027,
+     0.00024,
+     0.000142,
+     7e-05,
+     2.7e-05,
+     2.5e-05,
+     2.5e-05,
+     2.4e-05
+    ],
+    "centred_sv_rel_top12": [
+     1.0,
+     0.571833,
+     0.01272,
+     0.001047,
+     0.000245,
+     0.000145,
+     7.1e-05,
+     2.7e-05,
+     2.6e-05,
+     2.6e-05,
+     2.5e-05,
+     2.2e-05
+    ],
+    "raw_energy_top8": 0.9999999572553493,
+    "centred_energy_top7": 0.9999999502070305,
+    "raw_rank_1e3": 5,
+    "centred_rank_1e3": 4
+   },
+   "C1": {
+    "n": 9192,
+    "dim": 256,
+    "raw_sv_rel_top12": [
+     1.0,
+     0.415711,
+     0.205991,
+     0.085945,
+     0.07453,
+     0.051003,
+     0.041699,
+     0.036126,
+     0.031323,
+     0.030818,
+     0.027934,
+     0.0261
+    ],
+    "centred_sv_rel_top12": [
+     1.0,
+     0.416503,
+     0.153194,
+     0.094294,
+     0.083453,
+     0.057119,
+     0.046467,
+     0.040399,
+     0.035085,
+     0.033574,
+     0.031021,
+     0.028277
+    ],
+    "raw_energy_top8": 0.9872798054508078,
+    "centred_energy_top7": 0.9829398499339097,
+    "raw_rank_1e3": 256,
+    "centred_rank_1e3": 256
+   }
+  }
+ },
+ "test": "not run (step 25 is val only; test once, only on the user's request for the final evaluation)"
+}

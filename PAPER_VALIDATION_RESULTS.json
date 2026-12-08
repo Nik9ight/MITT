@@ -1,0 +1,309 @@
+{
+  "scope": "synthetic only; no dataset, caches, model weights, or TrackEval loaded",
+  "environment": {
+    "python": "3.12.3",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1"
+  },
+  "source_sha256": {
+    "scripts/hbgm.py": "f81c6c0624c8d5b2e09c4c1a00a46eacd74ae14d48a989b2d40e21b65ef6158d",
+    "scripts/crops.py": "b834941760583120a483f86ab30c6b4e268a379bc3adabc6cae259e6e89fa6f3",
+    "scripts/direction_model.py": "10d29a5a17201a16f3736d5801bde97061028120182318118074700d95c9cc66",
+    "scripts/train_direction.py": "ab0dd3640577e66bec977acdeb6806080c519c73ae4d8923aed9c45cf99c4858",
+    "scripts/run_hbgm.py": "0c3b6e8fb5631d43a63bbd9923f3be481b772b6fb5b5db506efe27fa11628fc4",
+    "scripts/stitch.py": "c23434d627b4e0c2ebdd92145537857a4040d23e0914b4817de607da01d7569a"
+  },
+  "summary": {
+    "PASS": 11,
+    "FAIL": 3,
+    "ERROR": 0
+  },
+  "checks": [
+    {
+      "name": "stable_identity",
+      "status": "PASS",
+      "evidence": {
+        "before": [
+          1,
+          1,
+          1
+        ],
+        "after": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "brief_loss_keeps_ids",
+      "status": "PASS",
+      "evidence": {
+        "gap_state": "lost",
+        "before": [
+          1,
+          1,
+          1
+        ],
+        "after": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "oocv_recovery_resets_visibility",
+      "status": "PASS",
+      "evidence": {
+        "gap_state": "oocv",
+        "before": [
+          1,
+          1,
+          1
+        ],
+        "after": [
+          2,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "oob_recovery_resets_lower_ids",
+      "status": "PASS",
+      "evidence": {
+        "gap_state": "oob",
+        "before": [
+          1,
+          1,
+          1
+        ],
+        "after": [
+          3,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "name": "timeout_before_match_1fps",
+      "status": "PASS",
+      "evidence": {
+        "fps": 1,
+        "elapsed_seconds": 6.0,
+        "before": [
+          1,
+          1,
+          1
+        ],
+        "after": [
+          2,
+          1,
+          1
+        ],
+        "expected": "new visibility ID, same parent IDs"
+      }
+    },
+    {
+      "name": "timeout_before_match_25fps",
+      "status": "PASS",
+      "evidence": {
+        "fps": 25,
+        "elapsed_seconds": 5.04,
+        "before": [
+          1,
+          1,
+          1
+        ],
+        "after": [
+          2,
+          1,
+          1
+        ],
+        "expected": "new visibility ID, same parent IDs"
+      }
+    },
+    {
+      "name": "threshold_feasible_assignment",
+      "status": "PASS",
+      "evidence": {
+        "costs": [
+          [
+            0.0,
+            0.79
+          ],
+          [
+            0.79,
+            0.81
+          ]
+        ],
+        "threshold": 0.8,
+        "actual_pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "feasible_pairs": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "contract": "maximize valid matches, then minimize their cost"
+      }
+    },
+    {
+      "name": "lost_direction_recovery_without_bank",
+      "status": "FAIL",
+      "evidence": {
+        "bank": false,
+        "original_ids": [
+          1,
+          1,
+          1
+        ],
+        "active_ids": [
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        "cosine_distance": 0.6,
+        "spatial_direction_cost": 0.825,
+        "expected": "recover the sole same-class Lost track within five seconds"
+      }
+    },
+    {
+      "name": "lost_direction_recovery_with_bank",
+      "status": "FAIL",
+      "evidence": {
+        "bank": true,
+        "original_ids": [
+          1,
+          1,
+          1
+        ],
+        "active_ids": [
+          [
+            2,
+            2,
+            2
+          ]
+        ],
+        "cosine_distance": 0.6,
+        "spatial_direction_cost": 0.825,
+        "expected": "recover the sole same-class Lost track within five seconds"
+      }
+    },
+    {
+      "name": "matched_detection_exchange_check",
+      "status": "FAIL",
+      "evidence": {
+        "old_tool_state": "lost",
+        "expected": "oob",
+        "evidence": "a matched different-class detection now has the old tool's direction"
+      }
+    },
+    {
+      "name": "bank_migration_preserves_hierarchy",
+      "status": "PASS",
+      "evidence": {
+        "rows_t_vis_icorp_iop": [
+          [
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            2,
+            2,
+            2
+          ],
+          [
+            1,
+            4,
+            4,
+            1
+          ]
+        ],
+        "violations": [],
+        "rows_after_selected_stitching": [
+          [
+            0,
+            1,
+            1,
+            1
+          ],
+          [
+            0,
+            2,
+            2,
+            2
+          ],
+          [
+            1,
+            2,
+            2,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "name": "crop_border_zero_padding",
+      "status": "PASS",
+      "evidence": {
+        "shape": [
+          8,
+          8,
+          3
+        ],
+        "expected": "8x8 crop with two zero-filled top/left rows/columns"
+      }
+    },
+    {
+      "name": "linear_interpolation",
+      "status": "PASS",
+      "evidence": {
+        "inserted_rows": [
+          [
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            1.0,
+            0.0,
+            11.0,
+            10.0,
+            0.8
+          ]
+        ]
+      }
+    },
+    {
+      "name": "attention_affine_dimension",
+      "status": "PASS",
+      "evidence": {
+        "kind": "algebraic property, not a trained-model accuracy test",
+        "feature_width": 256,
+        "value_vectors": 8,
+        "centered_rank": 7,
+        "mean_pooling_identity_error": 6.661338147750939e-16,
+        "implication": "raw descriptors lie in the affine hull of eight global value vectors"
+      }
+    }
+  ]
+}

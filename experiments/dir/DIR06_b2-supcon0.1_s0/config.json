@@ -1,0 +1,20 @@
+{
+ "name": "DIR06_b2-supcon0.1_s0",
+ "pad": 0.5,
+ "resize": "letterbox",
+ "batch": 32,
+ "epochs": 132,
+ "patience": 20,
+ "lr": 0.0003,
+ "workers": 8,
+ "balance": "within_class",
+ "weight_cap": 10.0,
+ "geom": false,
+ "attn": "global",
+ "supcon": 0.1,
+ "tau": 0.07,
+ "gfz": false,
+ "seed": 0,
+ "resume": false,
+ "limit": 0
+}

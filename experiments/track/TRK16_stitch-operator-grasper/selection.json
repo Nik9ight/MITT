@@ -1,0 +1,162 @@
+{
+ "rule": "RESEARCH_LOG step 17",
+ "base_params": {
+  "w_dir": 0.25,
+  "match_thresh": 0.8,
+  "rec_thresh": 1.0,
+  "same_dir": 0.1,
+  "new_thresh": 0.7,
+  "interp_sec": 0.8,
+  "iop_bank": [
+   3,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "cls_pen": null,
+  "st_gap": 3.0,
+  "st_cls": true,
+  "st_iop": false,
+  "st_icorp": 30.0
+ },
+ "n_configs": 7,
+ "all_off": "s_st_opNone",
+ "all_off_val": 66.6428635904456,
+ "winner": "s_st_op0.2_st_op_unitvis",
+ "winner_val": 66.82862570443979,
+ "winner_params": {
+  "st_op": 0.2,
+  "st_op_unit": "vis"
+ },
+ "winner_val_detail": {
+  "intraoperative": {
+   "HOTA": 67.79748298065122,
+   "DetA": 66.3585261266895,
+   "AssA": 69.34195566762712,
+   "LocA": 84.16576359917826,
+   "MOTA": 76.77487463710742,
+   "IDF1": 86.96136442742778,
+   "IDSW": 115,
+   "Frag": 509
+  },
+  "intracorporeal": {
+   "HOTA": 66.23505687627451,
+   "DetA": 66.34804705289199,
+   "AssA": 66.23509376484392,
+   "LocA": 84.16168280424715,
+   "MOTA": 76.69569807337028,
+   "IDF1": 82.64531848242255,
+   "IDSW": 121,
+   "Frag": 479
+  },
+  "visibility": {
+   "HOTA": 66.45333725639362,
+   "DetA": 66.40437383178295,
+   "AssA": 66.74470202701022,
+   "LocA": 84.16420356911743,
+   "MOTA": 76.90683557666931,
+   "IDF1": 80.82144100243647,
+   "IDSW": 105,
+   "Frag": 345
+  }
+ },
+ "winner_val_ids": {
+  "intraoperative": 19,
+  "intracorporeal": 82,
+  "visibility": 204
+ },
+ "ablation_val": {
+  "s4": {
+   "best": "s_st_op0.2_st_op_unitvis",
+   "val_mean_HOTA": 66.82862570443979,
+   "intraoperative": 67.79748298065122,
+   "intracorporeal": 66.23505687627451,
+   "visibility": 66.45333725639362
+  }
+ },
+ "test": {
+  "intraoperative": {
+   "HOTA": 58.46076261134478,
+   "DetA": 67.88361720213474,
+   "AssA": 50.39268445716768,
+   "LocA": 84.77789439130336,
+   "MOTA": 75.92185103687405,
+   "IDF1": 72.11100232942844,
+   "IDSW": 854,
+   "Frag": 2356
+  },
+  "intracorporeal": {
+   "HOTA": 48.75826074759161,
+   "DetA": 67.94918343386207,
+   "AssA": 35.02528700796819,
+   "LocA": 84.78392647624152,
+   "MOTA": 75.68180302727212,
+   "IDF1": 52.10830154282434,
+   "IDSW": 926,
+   "Frag": 2218
+  },
+  "visibility": {
+   "HOTA": 60.971415003131746,
+   "DetA": 67.9496712056632,
+   "AssA": 54.86571646864109,
+   "LocA": 84.78387463150693,
+   "MOTA": 76.38861105554444,
+   "IDF1": 70.83825664224706,
+   "IDSW": 714,
+   "Frag": 1649
+  },
+  "mean_HOTA": 56.06347945402271,
+  "params": {
+   "w_dir": 0.25,
+   "w_conf": 0.0,
+   "match_thresh": 0.8,
+   "t_high": 0.5,
+   "t_low": 0.1,
+   "new_thresh": 0.7,
+   "second_assoc": true,
+   "rec_thresh": 1.0,
+   "same_dir": 0.1,
+   "ema": 0.9,
+   "lost_sec": 5.0,
+   "interp_sec": 0.8,
+   "iop_bank": [
+    3,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "birth_conf": null,
+   "ensemble": "wavg",
+   "lam": 0.5,
+   "ctr_gate": 0.15,
+   "cls_pen": null,
+   "st_gap": 3.0,
+   "st_cls": true,
+   "st_ctr": 0.15,
+   "st_iop": false,
+   "st_icorp": 30.0,
+   "st_ev": 1.0,
+   "st_op": 0.2,
+   "st_op_unit": "vis"
+  },
+  "n_dets": 29248,
+  "n_ids": {
+   "intraoperative": 100,
+   "intracorporeal": 579,
+   "visibility": 1117
+  },
+  "caches": {
+   "test_dets": "CACHE12_test-dets_DET07",
+   "test_dirfeat": "CACHE13_test-dirfeat_DET07-DIR02",
+   "val": "CACHE09_val-dets-dirfeat_DET07-DIR02"
+  },
+  "stride": 1,
+  "tracker_fps": 25.0
+ }
+}

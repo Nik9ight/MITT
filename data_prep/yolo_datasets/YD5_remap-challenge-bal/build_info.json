@@ -1,0 +1,24 @@
+{
+ "frames_by_factor": {
+  "1": 12908,
+  "2": 1136,
+  "3": 187
+ },
+ "train_images": 15741,
+ "rule": [
+  [
+   [
+    "blurred",
+    "reflection"
+   ],
+   3
+  ],
+  [
+   [
+    "smoke",
+    "stainedlens"
+   ],
+   2
+  ]
+ ]
+}

@@ -1,0 +1,115 @@
+# SurgiTrack source repository (clone on a cloud server)
+#
+# Commit: code, docs/registry, configs, and small result summaries.
+# Keep out: (a) dataset content or anything derived from it (CholecTrack20 is
+# licensed; the dataset itself normally lives outside this folder),
+# (b) model weights and feature caches, (c) bulk output a script regenerates,
+# (d) third-party clones.
+# Note: gitignore has no inline comments, so every comment is on its own line.
+
+# --- Python / tooling -------------------------------------------------------
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+.venv311/
+.vast/
+venv/
+
+# --- Local configuration / credentials -------------------------------------
+.env
+.env.*
+!.env.example
+!.env.*.example
+.aws/
+
+# --- Download and deployment artifacts -------------------------------------
+*.zip
+*.zip.partial
+*.tar
+*.tar.gz
+*.tgz
+# Dataset copies downloaded into the workspace.
+/cholectrack20/
+/data/
+
+# --- Editors / OS -----------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+.claude/settings.local.json
+
+# --- Third-party code + pretrained weights ----------------------------------
+# Nested git clones (TrackEval, BoT-SORT, ByteTrack, cholectrack20_repo) and
+# external/pretrained/.
+external/
+/surgitrack_repo/
+
+# --- Weights, caches, binary arrays, video (anywhere) -----------------------
+*.pt
+*.pth
+*.onnx
+*.engine
+*.npz
+*.npy
+*.pkl
+# Ultralytics label caches
+*.cache
+*.mp4
+*.avi
+*.mkv
+# Ultralytics / W&B defaults, in case a script runs without --project
+runs/
+wandb/
+
+# --- data_prep/ (derived from the dataset) ----------------------------------
+# MOT-format GT and the YOLO datasets (symlinked frames + converted labels) are
+# dataset derivatives; regenerate with convert_gt.py / build_yolo.py.
+# The YOLO dataset yamls and build_info.json summaries (counts only) are kept.
+data_prep/gt_mot/
+data_prep/yolo_datasets/*/*
+!data_prep/yolo_datasets/*/*.yaml
+!data_prep/yolo_datasets/*/*.yml
+!data_prep/yolo_datasets/*/build_info.json
+# OOB template is an image cut from a dataset frame (the OOB jsons are kept)
+data_prep/oob/template.png
+# Regenerable verification and camera-motion outputs.
+data_prep/gmc/
+data_prep/verification/
+# Dataset integrity snapshots (file/hash lists, ~1.4 MB each).
+*.tsv
+
+# --- experiments/ -----------------------------------------------------------
+# Keep source/configuration and compact records; regenerate bulk outputs on
+# the server. Excludes logs, plots, per-run metrics, caches and completion
+# markers by default. Re-open directories so the file exceptions work.
+/experiments/**
+!/experiments/**/
+!/experiments/**/*.py
+!/experiments/**/*.sh
+!/experiments/**/*.md
+!/experiments/**/*.yaml
+!/experiments/**/*.yml
+!/experiments/**/config.json
+!/experiments/**/selection.json
+!/experiments/**/summary.json
+!/experiments/**/protocols.json
+# setup_vast.sh -> scripts/vast_retrain.py requires the frozen pipeline in
+# experiments/track/TRK22_lost-sec_valsel/selection.json (kept above).
+# Keep generated dataset/tracker trees and tool caches excluded even if a
+# file inside them happens to match one of the configuration exceptions.
+/experiments/**/CholecTrack20-*/
+/experiments/**/__pycache__/
+/experiments/**/weights/
+/experiments/cache/
+# Runtime flock guard for Phase B segments (empty file).
+.segment.lock
+
