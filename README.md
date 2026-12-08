@@ -207,6 +207,51 @@ bash setup_vast.sh --skip-setup --det-batch 32 --data /workspace/surgitrack_work
 bash setup_vast.sh --skip-setup --det-batch 32 --resume --data /workspace/surgitrack_work/cholectrack20
 ```
 
+### Final test of the completed batch-32 cloud run
+
+Use this only at the end of development when final test evaluation is requested. The user requested it on
+2026-12-09. `scripts/vast_test.py` evaluates DET18 + DIR14 with the TRK22 parameters saved in TRK30's training
+manifest. It requires TRK30's completed `summary.json`, both checkpoints and CACHE38; finishing detector
+training alone is not enough. The validation gate reproduces **this retrained run's** recorded HOTA, not the
+historical 67.01. It refuses mismatched weights, changed association/evaluation code or a changed environment.
+
+Install the cloud test update before running: `scripts/vast_test.py`, `scripts/test_vast_test.py`, `scripts/paths.py`,
+`scripts/cache_dets.py` and `scripts/cache_dirfeat.py`. Back up the cloud `scripts/` directory first. The two cache
+helpers now read `paths.DATA / "Testing"` and reject incomplete decoding/feature output. Training manifests and
+results remain unchanged; restoring the pre-update source tree is necessary if the old training workflow must
+later be resumed, because its resume guard hashes every script.
+
+Only the test MP4s and annotation JSONs are needed; avoid the ZIP and test PNG frames on a small disk:
+
+```bash
+cd /workspace/surgitrack_work
+AWS=.vast/bin/aws
+[ -x "$AWS" ] || AWS=aws
+flock -n .vast/run.lock "$AWS" s3 sync \
+  s3://imran-cse499b/datasets/cholectrack20/Testing/ \
+  "$PWD/cholectrack20/Testing/" \
+  --exclude '*' --include '*.mp4' --include '*.json' --no-progress
+
+export SURGITRACK_DATA="$PWD/cholectrack20"
+export SURGITRACK_WORK="$PWD"
+.venv311/bin/python -B scripts/vast_test.py --det-batch 32
+```
+
+Finish the download successfully before starting evaluation. It needs room for the test videos plus new
+detection and feature caches. Use a persistent terminal (e.g. tmux) for the long run. The evaluator holds the
+same project lock as setup/download, snapshots the source dataset before/after and requires `DATASET UNCHANGED`.
+It builds test GT, fixed-template OOB masks, CACHE39 detections (640 px, confidence 0.01, NMS 0.3) and CACHE40
+DIR14 features, then tracks at 25 fps with the frozen TRK22 settings. GPU feature extraction uses one worker;
+CPU tracking uses two workers by default (`--procs` can change CPU concurrency).
+
+Results: `experiments/track/TRK30_vast-trk22_b32_s0/final_test/summary.json`, with combined HOTA/IDF1 per
+perspective and mean HOTA. No additional `run_eval.py` command is necessary. Repeating the command resumes
+cache preparation or displays the saved completed result; a test evaluation interrupted without a saved
+score requires log inspection instead of silently scoring again. Test diagnostics must not guide tuning.
+The historical `score_final_test.py` remains specific to DET07/DIR02 and is not the cloud-run command.
+
+Synthetic verification: `python -B scripts/test_vast_test.py` (no GPU, real data or held-out evaluation).
+
 The update contains only `setup_vast.sh`, `scripts/paths.py`, `scripts/vast_retrain.py` and
 `scripts/test_vast_retrain.py`. The source backup matters: resuming the pre-update batch-16 run requires
 restoring its original source files to satisfy the manifest check. Batch 32 increases GPU memory use and changes

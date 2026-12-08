@@ -17,9 +17,9 @@ import cv2
 import numpy as np
 from ultralytics import YOLO
 
-ROOT = Path("/home/imran/Desktop/Surgi_Track/data >/Testing")
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths  # noqa: E402
+ROOT = paths.DATA / "Testing"
 
 BATCH = 32
 
@@ -103,6 +103,8 @@ def main():
                 print(f"  {name}: {n_done}/{n_total} frames  {n_done / el:.0f} fps  "
                       f"eta {(n_total - n_done) / (n_done / el) / 60:.1f} min", flush=True)
 
+        if n_done == 0 or n_done != n_total:
+            raise RuntimeError(f"{name}: decoded {n_done}/{n_total} frames; refusing an incomplete cache")
         cat = lambda xs, shape, dt: np.concatenate(xs) if xs else np.zeros(shape, dt)
         tmp = out_dir / f"{name}.tmp.npz"
         np.savez_compressed(tmp, frame=cat(F, (0,), np.int32), xyxy=cat(B, (0, 4), np.float32),

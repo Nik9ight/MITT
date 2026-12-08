@@ -3,6 +3,9 @@
 Cloud reproduction reserved 2026-12-02: `setup_vast.sh` / `scripts/vast_retrain.py`.
 On 2026-12-05 the user reported completing cloud setup/data acquisition and launching the default batch-16 command.
 Cloud progress/results have not been inspected from this checkout; the selected pipeline remains TRK22.
+On 2026-12-09 the user reported training complete and requested final test evaluation of the batch-32 run.
+Remote validation/test scores remain unverified here. `scripts/vast_test.py` records test results under
+`TRK30_vast-trk22_b32_s0/final_test/`, using its training manifest and completed validation as the gate.
 
 | ID | Inputs and fixed settings | Status |
 |---|---|---|
@@ -14,6 +17,8 @@ Cloud progress/results have not been inspected from this checkout; the selected 
 | `DIR14_vast-trk22_b32_s0` | Fresh DIR02 recipe, unchanged direction batch 32, paired with DET18 | reserved |
 | `CACHE38_val-vast-trk22_b32_s0` | DET18 + DIR14 on validation, NMS IoU 0.3, confidence 0.01 | reserved |
 | `TRK30_vast-trk22_b32_s0` | CACHE38, frozen TRK22 settings, validation only | reserved; HOTA unmeasured |
+| `CACHE39_test-dets_DET18-nms03` | DET18 on eight test videos, 25 fps, 640 px, NMS IoU 0.3, confidence 0.01 | reserved 2026-12-09 for user-requested final test |
+| `CACHE40_test-dirfeat_DET18-nms03-DIR14` | DIR14 features for CACHE39 after fixed OOB filtering | reserved 2026-12-09 for user-requested final test |
 
 One row per experiment. Folder = `experiments/<stage>/<ID>_<description>/` (data: `data_prep/`). ★ = part of the current
 pipeline (`scripts/paths.py`). § = section in `RESEARCH_LOG.md`. All tracking numbers: **test split, 25 fps,

@@ -2516,3 +2516,29 @@ Validation: Bash syntax, ShellCheck, Python compilation, all 15 HBGM regressions
 New synthetic checks run both batch presets through the runner, verify actual training arguments, separate
 outputs, preserved previous weights, recorded batch settings, overwrite rejection and resume-manifest enforcement.
 No GPU training or validation scoring was performed locally; TRK30 HOTA is unmeasured.
+
+### Final test workflow for cloud batch 32 — 2026-12-09
+
+The user reported training complete and explicitly requested test evaluation. Remote training scores and
+outputs have not been inspected from this checkout. Added `scripts/vast_test.py` for the completed
+DET18/DIR14/CACHE38/TRK30 run, with reserved CACHE39 test detections and CACHE40 test direction features.
+The runner uses frozen parameters from the training manifest, verifies checkpoint hashes against validation
+inputs, requires the same environment and association/evaluation code, and gates test on reproduction of
+the retrained run's validation HOTA. It does not require the historical TRK22 validation score of 67.01.
+
+Test caches now honor `SURGITRACK_DATA` through paths.py instead of legacy workstation paths. Detection
+caching refuses zero/partial frame decoding, and direction caching requires every detection's feature to
+be populated. Test GT and the fixed OOB masks are regenerated; tracking uses the existing 25-fps protocol.
+The new runner shares the setup/download lock and checks before/after source snapshots. It resumes cache
+preparation with unchanged inputs and does not recompute a completed test score. Final outputs live under
+TRK30/final_test; training records and the selected headline pipeline are preserved.
+
+Instructions download only Testing MP4s/JSONs via loose S3 objects to avoid ZIP duplication and unneeded PNGs
+on the user's 50-GB disk. The update package excludes experiment/research records so it cannot overwrite
+the cloud training summary appended to those documents. No remote download, GPU inference or test scoring
+has been executed during this local preparation.
+
+Validation: Python 3.11.15 in an isolated WSL test environment, all 13 final-evaluation synthetic tests,
+15 HBGM regressions and 8 cloud-training tests pass; Python compilation passes. Tests cover the completed-run
+gate, altered weights/code/environment, dataset mutation, interrupted preparation/scoring, saved-score recovery
+and prevention of repeat scoring. GPU cache generation and actual HOTA remain unverified locally.

@@ -18,7 +18,7 @@ import numpy as np
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import paths  # noqa: E402
-ROOT = Path("/home/imran/Desktop/Surgi_Track/data >/Testing")
+ROOT = paths.DATA / "Testing"
 VIDS = ["VID01", "VID06", "VID07", "VID111", "VID12", "VID25", "VID39", "VID92"]
 W, H, BATCH = 854, 480, 256
 
@@ -45,6 +45,7 @@ def run(job):
     d = load_dets(det_run, vid, drop_oob=True)
     n = len(d["frame"])
     feats = np.zeros((n, 256), np.float16); probs = np.zeros((n, 4), np.float16)
+    written = np.zeros(n, bool)
     order = np.argsort(d["frame"], kind="stable")
     starts = np.searchsorted(d["frame"][order], np.arange(d["n_frames"] + 1))
 
@@ -73,6 +74,7 @@ def run(job):
                                     torch.from_numpy(np.stack(buf_g)).cuda())
         idx = np.array(buf_i)
         feats[idx] = feat.float().cpu().numpy(); probs[idx] = torch.softmax(logits.float(), 1).cpu().numpy()
+        written[idx] = True
         buf_x.clear(); buf_i.clear(); buf_c.clear(); buf_g.clear()
 
     while (item := q.get()) is not None:
@@ -88,6 +90,8 @@ def run(job):
                 flush()
     if buf_x:
         flush()
+    if not written.all():
+        raise RuntimeError(f"{vid}: computed features for {written.sum()}/{n} detections; refusing an incomplete cache")
     out_dir.mkdir(parents=True, exist_ok=True)
     tmp = out_dir / f"{vid}.tmp.npz"
     np.savez_compressed(tmp, feat=feats, op_prob=probs, frame=d["frame"], conf=d["conf"])  # frame/conf: alignment check

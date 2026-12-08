@@ -44,6 +44,11 @@ VAST_RUNS = {
     32: dict(det="DET18_vast-trk22_b32_s0", direction="DIR14_vast-trk22_b32_s0",
              cache="CACHE38_val-vast-trk22_b32_s0", track="TRK30_vast-trk22_b32_s0"),
 }
+# User-requested final test of the batch-32 cloud run (2026-12-09).
+VAST_TEST_CACHES = {
+    32: dict(test_dets="CACHE39_test-dets_DET18-nms03",
+             test_dirfeat="CACHE40_test-dirfeat_DET18-nms03-DIR14"),
+}
 VAST_ENV = WORK / ".venv311"
 VAST_SETUP = WORK / ".vast"
 
