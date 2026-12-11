@@ -141,6 +141,8 @@ class BatchSelectionTests(unittest.TestCase):
             weights.mkdir(parents=True)
             (weights / "best.pt").write_bytes(b"trained synthetic weights")
             (folder / "done.json").write_text("{}")
+            if not detector:
+                (folder / "config.json").write_text("{}")
         elif script == "cache_val.py":
             folder = vast_retrain.paths.CACHE / option("--out")
             folder.mkdir(parents=True)
@@ -165,7 +167,7 @@ class BatchSelectionTests(unittest.TestCase):
             root = vast_retrain.paths.TRACK / names["track"]
             for filename in ("manifest.json", "summary.json"):
                 record = json.loads((root / filename).read_text())
-                self.assertEqual(record["training"], dict(detector_batch=batch, direction_batch=32))
+                self.assertEqual(record["training"], dict(detector_imgsz=640, detector_batch=batch, direction_batch=32))
                 self.assertEqual(record["names"], names)
         with self.assertRaises(FileExistsError):
             self.run_main("--det-batch", "32")
@@ -182,6 +184,90 @@ class BatchSelectionTests(unittest.TestCase):
         self.commands.reset_mock()
         with self.assertRaisesRegex(RuntimeError, "same dataset path, source, environment"):
             self.run_main("--det-batch", "32", "--resume")
+        self.commands.assert_not_called()
+
+    def test_832_trains_both_models_and_preserves_previous_outputs(self):
+        self.run_main("--det-batch", "32")
+        old = vast_retrain.paths.VAST_RUNS[32]
+        old_folders = (vast_retrain.paths.DET / old["det"], vast_retrain.paths.DIR / old["direction"],
+                       vast_retrain.paths.TRACK / old["track"], vast_retrain.paths.CACHE / old["cache"])
+        saved = {p: (p.read_bytes(), p.stat().st_mtime_ns) for folder in old_folders
+                 for p in folder.rglob("*") if p.is_file()}
+        self.commands.reset_mock()
+        self.run_main("--det-imgsz", "832", "--det-batch", "16")
+        for p, before in saved.items():
+            self.assertEqual((p.read_bytes(), p.stat().st_mtime_ns), before)
+        calls = [c.args for c in self.commands.call_args_list]
+        names = vast_retrain.paths.VAST_TRAIN_RUNS[(832, 16)]
+        direction = next(c for c in calls if c[0] == "train_direction.py")
+        self.assertEqual(direction[direction.index("--name") + 1], names["direction"])
+        self.assertEqual(direction[direction.index("--batch") + 1], "32")
+        self.assertNotIn("--resume", direction)
+        self.assertNotEqual(names["direction"], old["direction"])
+        detector = next(c for c in calls if c[0] == "train_det.py")
+        cache = next(c for c in calls if c[0] == "cache_val.py")
+        self.assertEqual(detector[detector.index("--imgsz") + 1], 832)
+        self.assertEqual(detector[detector.index("--batch") + 1], 16)
+        self.assertEqual(detector[detector.index("--model") + 1], vast_retrain.paths.PRETRAINED / "yolo11l.pt")
+        self.assertEqual(cache[cache.index("--imgsz") + 1], 832)
+        self.assertEqual(cache[cache.index("--est") + 1], names["direction"])
+        self.assertFalse(any("test" == str(a) for c in calls for a in c))
+        for filename in ("manifest.json", "summary.json"):
+            record = json.loads((vast_retrain.paths.TRACK / names["track"] / filename).read_text())
+            self.assertEqual(record["training"], dict(detector_imgsz=832, detector_batch=16, direction_batch=32))
+            self.assertEqual(record["names"], names)
+        cache_record = json.loads((vast_retrain.paths.CACHE / names["cache"] / "inputs.json").read_text())
+        self.assertEqual(cache_record["imgsz"], 832)
+        self.commands.reset_mock()
+        self.run_main("--det-imgsz", "832", "--det-batch", "16", "--resume")
+        self.assertFalse(any(c.args[0].startswith("train_") for c in self.commands.call_args_list))
+        with self.assertRaises(FileExistsError):
+            self.run_main("--det-imgsz", "832", "--det-batch", "16")
+
+    def test_832_runs_on_fresh_instance_without_previous_experiments(self):
+        self.run_main("--det-imgsz", "832", "--det-batch", "16")
+        names = vast_retrain.paths.VAST_TRAIN_RUNS[(832, 16)]
+        self.assertTrue((vast_retrain.paths.TRACK / names["track"] / "summary.json").is_file())
+        trained = [c.args for c in self.commands.call_args_list if c.args[0].startswith("train_")]
+        self.assertEqual([c[0] for c in trained], ["train_det.py", "train_direction.py"])
+        self.assertFalse(any("--resume" in c for c in trained))
+        for old in vast_retrain.paths.VAST_RUNS.values():
+            self.assertFalse((vast_retrain.paths.TRACK / old["track"]).exists())
+            self.assertFalse((vast_retrain.paths.DIR / old["direction"]).exists())
+
+    def test_832_stops_on_detector_failure_without_retry_or_direction_training(self):
+        def fail_detector(script, *args):
+            if script == "train_det.py":
+                raise subprocess.CalledProcessError(3, script)
+            self.fake_command(script, *args)
+
+        self.commands.side_effect = fail_detector
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_main("--det-imgsz", "832", "--det-batch", "16")
+        calls = [c.args for c in self.commands.call_args_list]
+        self.assertEqual(sum(c[0] == "train_det.py" for c in calls), 1)
+        self.assertFalse(any(c[0] in ("train_direction.py", "cache_val.py") for c in calls))
+        self.assertEqual(calls[-1][0], "dataset_snapshot.py")
+        names = vast_retrain.paths.VAST_TRAIN_RUNS[(832, 16)]
+        self.assertFalse((vast_retrain.paths.TRACK / names["track"] / "summary.json").exists())
+
+    def test_832_resume_requires_recorded_resolution(self):
+        self.run_main("--det-imgsz", "832", "--det-batch", "16")
+        record = vast_retrain.paths.TRACK / vast_retrain.paths.VAST_TRAIN_RUNS[(832, 16)]["track"] / "manifest.json"
+        manifest = json.loads(record.read_text())
+        manifest["training"]["detector_imgsz"] = 640
+        record.write_text(json.dumps(manifest))
+        self.commands.reset_mock()
+        with self.assertRaisesRegex(RuntimeError, "same dataset path, source, environment"):
+            self.run_main("--det-imgsz", "832", "--det-batch", "16", "--resume")
+        self.commands.assert_not_called()
+
+    def test_unregistered_832_batch32_cannot_start(self):
+        with patch.object(vast_retrain, "preflight") as preflight, redirect_stdout(io.StringIO()):
+            from contextlib import redirect_stderr
+            with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                self.run_main("--det-imgsz", "832", "--det-batch", "32")
+            preflight.assert_not_called()
         self.commands.assert_not_called()
 
 

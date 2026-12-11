@@ -1,4 +1,4 @@
-"""Called by setup_vast.sh: DET07/DIR02 recipes (optional detector batch 32), fixed TRK22 validation, never test."""
+"""Fresh cloud training: 640 px/batch 16 or 32; 832 px/batch 16. Validation only."""
 import argparse
 import hashlib
 import json
@@ -63,11 +63,16 @@ def main():
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--det-batch", type=int, choices=sorted(paths.VAST_RUNS), default=16,
                     help="detector batch; 32 selects separate experiment IDs and starts from pretrained weights")
+    ap.add_argument("--det-imgsz", type=int, choices=sorted({size for size, _ in paths.VAST_TRAIN_RUNS}), default=640,
+                    help="detector size; 832 requires batch 16; both models train fresh")
     a = ap.parse_args()
+    key = (a.det_imgsz, a.det_batch)
+    if key not in paths.VAST_TRAIN_RUNS:
+        ap.error(f"Unregistered detector size/batch {key}; 832 px requires batch 16")
     preflight()
-    names = paths.VAST_RUNS[a.det_batch]
-    training = dict(detector_batch=a.det_batch, direction_batch=32)
-    print(f"Detector batch: {a.det_batch}; direction batch: 32; tracking output: {names['track']}", flush=True)
+    names = paths.VAST_TRAIN_RUNS[key]
+    training = dict(detector_imgsz=a.det_imgsz, detector_batch=a.det_batch, direction_batch=32)
+    print(f"Detector size: {a.det_imgsz}; batch: {a.det_batch}; tracking output: {names['track']}", flush=True)
     root = paths.track_exp(names["track"])
     det, direction = paths.DET / names["det"], paths.DIR / names["direction"]
     cache = paths.CACHE / names["cache"]
@@ -93,7 +98,7 @@ def main():
     else:
         for folder in (root, det, direction, cache):
             if folder.exists():
-                raise FileExistsError(f"Refusing to reuse {folder}. Use --resume with the same --det-batch or register new IDs in paths.VAST_RUNS.")
+                raise FileExistsError(f"Refusing to reuse {folder}. Use --resume with the same size/batch or register new experiment IDs in paths.py.")
         root.mkdir(parents=True)
         record.write_text(json.dumps(manifest, indent=2) + "\n")
 
@@ -119,13 +124,13 @@ def main():
             (root / "dataset_ready.json").write_text(json.dumps(dict(data=str(paths.DATA))))
         train("detector", det, det / "weights" / "last.pt", det / "weights" / "best.pt", [
             "--model", model, "--data", dataset / "cholectrack20.yaml", "--name", names["det"],
-            "--imgsz", "640", "--batch", a.det_batch, "--epochs", "60", "--patience", "15", "--seed", "0"], a.resume)
+            "--imgsz", a.det_imgsz, "--batch", a.det_batch, "--epochs", "60", "--patience", "15", "--seed", "0"], a.resume)
         train("direction", direction, direction / "ckpt.pt", direction / "best.pt", [
             "--name", names["direction"], "--pad", "0.5", "--resize", "letterbox", "--batch", "32",
             "--epochs", "132", "--patience", "20", "--lr", "0.0003", "--workers", "8",
             "--balance", "within_class", "--weight-cap", "10", "--attn", "global", "--seed", "0"], a.resume)
         cache_inputs = dict(detector_sha256=digest(det / "weights" / "best.pt"),
-                            direction_sha256=digest(direction / "best.pt"), imgsz=640, nms_iou=0.3)
+                            direction_sha256=digest(direction / "best.pt"), imgsz=a.det_imgsz, nms_iou=0.3)
         cache_record = cache / "inputs.json"
         complete = cache_record.is_file() and all((cache / f"{v}.npz").is_file() for v in ("VID110", "VID30"))
         if complete:
@@ -138,14 +143,16 @@ def main():
                 cache.rename(preserved)
                 print("Preserved incomplete cache:", preserved, flush=True)
             command("cache_val.py", "--det", names["det"], "--est", names["direction"],
-                    "--out", names["cache"], "--imgsz", "640", "--iou", "0.3")
+                    "--out", names["cache"], "--imgsz", a.det_imgsz, "--iou", "0.3")
             cache_record.write_text(json.dumps(cache_inputs, indent=2) + "\n")
         from run_hbgm import default_caches, run_config
         caches = {**default_caches(), "val": names["cache"]}
         score, _ = run_config("val", "TRK22_fixed", selection["pipeline_params"], root=root, procs=2, caches=caches)
         summary = dict(names=names, training=training, split="val", mean_HOTA=score["mean_HOTA"],
                        original_TRK22_val=selection["winner_val"],
-                       note=f"Fresh DET07/DIR02 recipes with detector batch {a.det_batch}; numerical equality is not assumed.")
+                       note=f"Fresh YOLO11l at {a.det_imgsz} px/batch {a.det_batch}; "
+                            "fresh direction model with DIR02 recipe; "
+                            "fixed TRK22; numerical equality is not assumed.")
     finally:
         command("dataset_snapshot.py", after)
         command("dataset_snapshot.py", before, after)
@@ -154,7 +161,8 @@ def main():
     if summary is not None:
         (root / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
         message = (f"\nCloud reproduction completed ({stamp}): {names['det']} + {names['direction']}, "
-                   f"detector batch {a.det_batch}, direction batch 32, "
+                   f"detector {a.det_imgsz} px/batch {a.det_batch}, "
+                   "direction trained at batch 32, "
                    f"fixed TRK22 settings; validation mean HOTA {summary['mean_HOTA']:.4f}. "
                    f"Manifest/results: experiments/track/{names['track']}/. No test evaluation.\n")
         for doc in ("EXPERIMENTS.md", "RESEARCH_LOG.md"):

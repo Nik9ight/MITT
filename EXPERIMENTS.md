@@ -6,6 +6,9 @@ Cloud progress/results have not been inspected from this checkout; the selected 
 On 2026-12-09 the user reported training complete and requested final test evaluation of the batch-32 run.
 Remote validation/test scores remain unverified here. `scripts/vast_test.py` records test results under
 `TRK30_vast-trk22_b32_s0/final_test/`, using its training manifest and completed validation as the gate.
+On 2026-12-11 the user selected **832 px, detector batch 16** on a new GPU and then requested fresh training
+of both models, with no dependency on the batch-32 run. The active preset is DET20 / DIR15 / CACHE42 / TRK32.
+The earlier DIR14-reuse plan (DET19 / CACHE41 / TRK31) was superseded before launch; its IDs remain reserved.
 
 | ID | Inputs and fixed settings | Status |
 |---|---|---|
@@ -19,6 +22,13 @@ Remote validation/test scores remain unverified here. `scripts/vast_test.py` rec
 | `TRK30_vast-trk22_b32_s0` | CACHE38, frozen TRK22 settings, validation only | reserved; HOTA unmeasured |
 | `CACHE39_test-dets_DET18-nms03` | DET18 on eight test videos, 25 fps, 640 px, NMS IoU 0.3, confidence 0.01 | reserved 2026-12-09 for user-requested final test |
 | `CACHE40_test-dirfeat_DET18-nms03-DIR14` | DIR14 features for CACHE39 after fixed OOB filtering | reserved 2026-12-09 for user-requested final test |
+| `DET19_vast-trk22_832_b16_s0` | Proposed YOLO11l at 832 px, batch 16, paired with reused DIR14 | reserved; superseded before launch |
+| `CACHE41_val-vast-trk22_832_b16_s0` | Proposed DET19 at 832 px + reused DIR14 validation cache | reserved; superseded before launch |
+| `TRK31_vast-trk22_832_b16_s0` | Proposed CACHE41 + frozen TRK22 parameters | reserved; superseded before launch |
+| `DET20_vast-trk22_832_b16_fresh_s0` | Fresh generic YOLO11l, corrected YD2-equivalent data, **832 px, batch 16**, 60 epochs, patience 15, seed 0 | reserved 2026-12-11; unmeasured |
+| `DIR15_vast-trk22_832_b16_fresh_s0` | Fresh ImageNet EfficientNet-B0, DIR02 recipe, batch 32, LR 3e-4, 132 epochs, patience 20, seed 0 | reserved; unmeasured |
+| `CACHE42_val-vast-trk22_832_b16_fresh_s0` | DET20 at **832 px** + fresh DIR15, NMS IoU 0.3, confidence 0.01; validation only | reserved |
+| `TRK32_vast-trk22_832_b16_fresh_s0` | CACHE42, frozen TRK22 parameters, source snapshots; independent fresh training | reserved; validation HOTA unmeasured |
 
 One row per experiment. Folder = `experiments/<stage>/<ID>_<description>/` (data: `data_prep/`). ★ = part of the current
 pipeline (`scripts/paths.py`). § = section in `RESEARCH_LOG.md`. All tracking numbers: **test split, 25 fps,

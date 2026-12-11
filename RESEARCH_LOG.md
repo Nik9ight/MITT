@@ -2542,3 +2542,26 @@ Validation: Python 3.11.15 in an isolated WSL test environment, all 13 final-eva
 15 HBGM regressions and 8 cloud-training tests pass; Python compilation passes. Tests cover the completed-run
 gate, altered weights/code/environment, dataset mutation, interrupted preparation/scoring, saved-score recovery
 and prevention of repeat scoring. GPU cache generation and actual HOTA remain unverified locally.
+
+### Fresh 832-px cloud training on a new GPU — 2026-12-11
+
+The user clarified that this will run on a different GPU from a GitHub clone, then requested a fresh model
+without a comparison to the batch-32 experiment. The active (832, 16) preset now trains both models fresh:
+**DET20_vast-trk22_832_b16_fresh_s0**, **DIR15_vast-trk22_832_b16_fresh_s0**,
+**CACHE42_val-vast-trk22_832_b16_fresh_s0**, **TRK32_vast-trk22_832_b16_fresh_s0**.
+DET19 / CACHE41 / TRK31 remain reserved for an earlier DIR14-reuse proposal, superseded before launch.
+No DIR14 restoration or previous experiment records are needed by the active preset.
+
+DET20 initializes from generic YOLO11l weights: 832 px, detector batch 16, 60 epochs, patience 15, seed 0.
+DIR15 initializes from ImageNet EfficientNet-B0 and retains the DIR02 recipe: batch 32, LR 3e-4, 132 epochs,
+patience 20, pad 0.5, letterbox, within-class weighting capped at 10, global attention, seed 0. Training is
+sequential. Validation detection uses 832 px, NMS IoU 0.3 and confidence 0.01. Tracker parameters are frozen
+from TRK22's committed selection. OOM stops execution without changing the batch; snapshot and resume guards
+remain active. The README documents cloning, setup, loose train/val data download and starting/resuming.
+
+Validation completed 2026-12-12: Python 3.11.15 synthetic suites pass (13 cloud-training checks, 15 HBGM
+regressions, 13 final-test workflow checks), Python compilation and Bash syntax/help/argument validation pass.
+New checks cover fresh-instance training without previous artifacts, 832-px training/cache arguments,
+detector batch 16, generic initialization, preservation of old outputs, stopping after detector failure,
+resume-resolution validation and rejection of unregistered combinations. No GPU training has been launched;
+TRK32 HOTA and actual GPU memory use remain unmeasured.

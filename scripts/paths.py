@@ -44,6 +44,12 @@ VAST_RUNS = {
     32: dict(det="DET18_vast-trk22_b32_s0", direction="DIR14_vast-trk22_b32_s0",
              cache="CACHE38_val-vast-trk22_b32_s0", track="TRK30_vast-trk22_b32_s0"),
 }
+# Resolution/batch pairs are registered experiments, not arbitrary output overrides.
+VAST_TRAIN_RUNS = {(640, batch): names for batch, names in VAST_RUNS.items()}
+VAST_TRAIN_RUNS[(832, 16)] = dict(
+    det="DET20_vast-trk22_832_b16_fresh_s0", direction="DIR15_vast-trk22_832_b16_fresh_s0",
+    cache="CACHE42_val-vast-trk22_832_b16_fresh_s0", track="TRK32_vast-trk22_832_b16_fresh_s0")
+# DET19 / CACHE41 / TRK31 remain reserved for the superseded DIR14-reuse plan; never reuse those IDs.
 # User-requested final test of the batch-32 cloud run (2026-12-09).
 VAST_TEST_CACHES = {
     32: dict(test_dets="CACHE39_test-dets_DET18-nms03",

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Vast.ai Ubuntu/Debian NVIDIA container: setup + fresh DET07/DIR02 recipes + TRK22 validation.
-# Upload this project and CholecTrack20 Training/Validation first. No historical trained weights/caches needed.
+# Vast.ai Ubuntu/Debian NVIDIA container: registered training recipes + TRK22 validation.
+# All presets train fresh detector and direction models from generic pretrained weights.
 # Dependencies: requirements.txt is the authoritative package lock; do not replace unavailable pins silently.
 # References: https://docs.vast.ai/guides/instances/docker-environment
 #             https://docs.astral.sh/uv/guides/install-python/
@@ -9,7 +9,7 @@ set -Eeuo pipefail
 
 usage() {
     cat <<'USAGE'
-Usage: bash setup_vast.sh --data /workspace/cholectrack20 [--det-batch 16|32] [--resume] [--skip-setup]
+Usage: bash setup_vast.sh --data /workspace/cholectrack20 [--det-imgsz 640|832] [--det-batch 16|32] [--resume] [--skip-setup]
        bash setup_vast.sh --setup-only
 
   --data PATH     Dataset root containing Training/ and Validation/.
@@ -19,17 +19,21 @@ Usage: bash setup_vast.sh --data /workspace/cholectrack20 [--det-batch 16|32] [-
   --skip-setup    Use the previously installed project .venv311 environment.
   --det-batch N   Detector batch: 16 (default) or 32. Direction training always uses 32.
                   Batch 32 starts a separate experiment from generic pretrained weights.
+  --det-imgsz N   Detector input size: 640 (default) or 832. Size 832 requires batch 16.
+                  Both detector and direction models train from generic pretrained weights.
   --resume        Continue this same cloud run from saved checkpoints; completed stages are skipped.
-                  Keep --det-batch equal to the batch used when starting this run.
+                  Keep --det-imgsz and --det-batch equal to the values used when starting this run.
   --help          Print this help without installing anything.
 
 Requires Linux x86_64, an exposed NVIDIA GPU, internet access and root/passwordless sudo
 for apt packages during setup. The host supplies the NVIDIA driver; this script does not install it.
 The original batch-16 detector recipe ran on 12 GB VRAM. Batch 32 needs more memory.
-Both models run sequentially at their explicitly selected batch sizes.
+Both models train sequentially at either detector resolution.
 Use tmux for a long run, e.g. tmux new -s surgitrack, then run the command above.
 Default outputs: DET17 / DIR13 / CACHE37 / TRK29 (configured in scripts/paths.py).
 With --det-batch 32: DET18 / DIR14 / CACHE38 / TRK30. Earlier outputs are preserved.
+With --det-imgsz 832 --det-batch 16: DET20 / DIR15 / CACHE42 / TRK32.
+The 832-px preset works on a fresh instance without previous experiment checkpoints or records.
 No test-set scoring. Dataset remains read-only. OOM stops the run without reducing batch size.
 USAGE
 }
@@ -39,6 +43,7 @@ SETUP_ONLY=0
 SKIP_SETUP=0
 RESUME=0
 DET_BATCH=16
+DET_IMGSZ=640
 DATA_DIR="${SURGITRACK_DATA:-}"
 while (($#)); do
     case "$1" in
@@ -47,6 +52,10 @@ while (($#)); do
             (($# >= 2)) || fail '--det-batch needs 16 or 32'
             case "$2" in 16|32) DET_BATCH="$2" ;; *) fail '--det-batch must be 16 or 32' ;; esac
             shift 2 ;;
+        --det-imgsz)
+            (($# >= 2)) || fail '--det-imgsz needs 640 or 832'
+            case "$2" in 640|832) DET_IMGSZ="$2" ;; *) fail '--det-imgsz must be 640 or 832' ;; esac
+            shift 2 ;;
         --setup-only) SETUP_ONLY=1; shift ;;
         --skip-setup) SKIP_SETUP=1; shift ;;
         --resume) RESUME=1; shift ;;
@@ -54,6 +63,7 @@ while (($#)); do
         *) fail "Unknown argument: $1 (use --help)" ;;
     esac
 done
+(( DET_IMGSZ != 832 || DET_BATCH == 16 )) || fail 'The registered 832-px experiment requires --det-batch 16'
 (( !SETUP_ONLY || (!SKIP_SETUP && !RESUME) )) || fail '--setup-only cannot be combined with --skip-setup or --resume'
 (( SETUP_ONLY )) || [[ -n "$DATA_DIR" ]] || fail 'Supply --data /path/to/cholectrack20'
 [[ "$(uname -s)" == Linux && "$(uname -m)" == x86_64 ]] || fail 'Run this on the Linux x86_64 cloud instance.'
@@ -197,7 +207,7 @@ if (( SETUP_ONLY )); then
     printf 'Setup complete. Next: bash setup_vast.sh --skip-setup --data /path/to/cholectrack20\n'
     exit 0
 fi
-ARGS=(--det-batch "$DET_BATCH")
+ARGS=(--det-imgsz "$DET_IMGSZ" --det-batch "$DET_BATCH")
 (( !RESUME )) || ARGS+=(--resume)
 "$PYTHON" -B scripts/vast_retrain.py "${ARGS[@]}"
 printf 'Completed. The runner printed the experiment/results location above. Log: %s\n' "$LOG_FILE"

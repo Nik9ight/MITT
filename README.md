@@ -179,7 +179,7 @@ Python code and configuration files. Keep `experiments/track/TRK22_lost-sec_vals
 The registered cloud runs are `DET17_vast-trk22_s0`, `DIR13_vast-trk22_s0`, `CACHE37_val-vast-trk22_s0` and
 `TRK29_vast-trk22_s0`. New runs refuse existing output directories. Resume requires an unchanged run manifest,
 environment, dataset snapshot and code; it skips completed stages and resumes saved checkpoints. An interruption
-before the first checkpoint may require new experiment IDs, registered in both logs and configured in `paths.VAST_RUNS`.
+before the first checkpoint may require new experiment IDs, registered in both logs and configured in `paths.VAST_TRAIN_RUNS`.
 Incomplete feature caches are retained under an `.incomplete-<time>` suffix and regenerated.
 
 Training is sequential: YOLO11l at 640 px / batch 16 / up to 60 epochs / patience 15 / seed 0, then DIR02's
@@ -206,6 +206,46 @@ bash setup_vast.sh --skip-setup --det-batch 32 --data /workspace/surgitrack_work
 # Resume this batch-32 experiment after a later interruption, with unchanged code/settings.
 bash setup_vast.sh --skip-setup --det-batch 32 --resume --data /workspace/surgitrack_work/cholectrack20
 ```
+
+### Fresh training on a new GPU: 832 px, detector batch 16
+
+The preset `--det-imgsz 832 --det-batch 16` trains **DET20** (YOLO11l) and **DIR15** (EfficientNet-B0)
+from generic pretrained weights. The detector uses 832 px, batch 16, up to 60 epochs, patience 15 and seed 0.
+Direction training uses the existing DIR02 recipe at batch 32, up to 132 epochs, patience 20 and seed 0.
+It builds **CACHE42** at 832-px detector inference and evaluates **TRK32** on validation using the frozen
+TRK22 tracker parameters. Previous experiment checkpoints and records are not required.
+
+On the new GPU instance, clone the repository revision containing this preset, install the environment,
+and download the train/validation dataset as loose files to avoid retaining a ZIP alongside the dataset:
+
+```bash
+cd /workspace
+git clone https://github.com/Nik9ight/MITT.git surgitrack_work
+cd surgitrack_work
+bash setup_vast.sh --setup-only
+bash download_dataset_s3.sh --configure --loose --train-val-only \
+  --dest "$PWD/cholectrack20"
+
+# Keep the long training run alive across SSH disconnects.
+tmux new -s surgitrack832
+bash setup_vast.sh --skip-setup --det-imgsz 832 --det-batch 16 \
+  --data /workspace/surgitrack_work/cholectrack20
+```
+
+Use `--configure` to enter AWS credentials on the new instance; omit it if AWS access is already configured.
+Setup and download must finish before starting training. For an interruption after a checkpoint has been
+saved, resume the same experiment with unchanged code/settings:
+
+```bash
+bash setup_vast.sh --skip-setup --det-imgsz 832 --det-batch 16 --resume \
+  --data /workspace/surgitrack_work/cholectrack20
+```
+
+OOM stops the run without reducing batch size. Dataset snapshots guard the source data; validation HOTA
+is recorded after training. This command performs no test-set scoring.
+Results: `experiments/track/TRK32_vast-trk22_832_b16_fresh_s0/summary.json`.
+Weights: `experiments/det/DET20_vast-trk22_832_b16_fresh_s0/weights/best.pt` and
+`experiments/dir/DIR15_vast-trk22_832_b16_fresh_s0/best.pt`.
 
 ### Final test of the completed batch-32 cloud run
 
