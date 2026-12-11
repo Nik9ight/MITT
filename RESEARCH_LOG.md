@@ -2565,3 +2565,28 @@ New checks cover fresh-instance training without previous artifacts, 832-px trai
 detector batch 16, generic initialization, preservation of old outputs, stopping after detector failure,
 resume-resolution validation and rejection of unregistered combinations. No GPU training has been launched;
 TRK32 HOTA and actual GPU memory use remain unmeasured.
+
+### Restore DIR14 and hold direction features fixed — 2026-12-12
+
+After discussing the resolution/batch confound, the user requested downloading the previous direction
+checkpoint from S3. Added `restore_vast_direction.py`: it searches the existing TRK30 backup prefix,
+downloads only DIR14 best.pt/config.json/done.json from one backup, checks recipe and object metadata,
+and records the source and file hashes. Incomplete downloads are staged and never installed as a model;
+existing model files are never overwritten. No previous test score is accessed for this workflow.
+
+Added explicit `--reuse-dir14` mode to setup and training. The previously published fresh presets remain
+available. New IDs avoid reusing any registered outputs: DET21/CACHE43/TRK33 at 640 px and
+DET22/CACHE44/TRK34 at 832 px, both detector batch 16, seed 0, generic YOLO11l initialization, 60 epochs,
+patience 15, unchanged augmentation/optimizer settings. They share DIR14 and frozen TRK22 tracker
+parameters. Each run pins direction file hashes in its manifest, checks them after detector training and
+validation, and skips direction training entirely. For a controlled resolution comparison, run both on
+the same GPU with unchanged inputs/code; comparing only against the previous batch-32 run remains confounded.
+
+The local S3 listing attempt failed with InvalidAccessKeyId. No real checkpoint has been downloaded here;
+the cloud command must use working AWS credentials on the target instance.
+
+Validation: Python 3.11.15 synthetic tests pass (6 S3 restoration, 18 training, 15 HBGM, 13 final-test workflow),
+as do Python compilation and Bash syntax/help/invalid-argument checks. Checks cover atomic restoration,
+partial/mismatched backups, existing-file preservation, unchanged hashes on rerun, both resolutions sharing
+DIR14 without direction training, missing or changed checkpoints, and resume guards. GPU training and HOTA
+remain unmeasured; actual S3 transfer requires working credentials.

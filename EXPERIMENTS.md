@@ -9,6 +9,8 @@ Remote validation/test scores remain unverified here. `scripts/vast_test.py` rec
 On 2026-12-11 the user selected **832 px, detector batch 16** on a new GPU and then requested fresh training
 of both models, with no dependency on the batch-32 run. The active preset is DET20 / DIR15 / CACHE42 / TRK32.
 The earlier DIR14-reuse plan (DET19 / CACHE41 / TRK31) was superseded before launch; its IDs remain reserved.
+On 2026-12-12 the user chose to download and reuse DIR14 from S3 for studying input resolution.
+`--reuse-dir14` selects new batch-16 presets at 640 and 832 px; the fresh-direction presets remain available.
 
 | ID | Inputs and fixed settings | Status |
 |---|---|---|
@@ -29,6 +31,12 @@ The earlier DIR14-reuse plan (DET19 / CACHE41 / TRK31) was superseded before lau
 | `DIR15_vast-trk22_832_b16_fresh_s0` | Fresh ImageNet EfficientNet-B0, DIR02 recipe, batch 32, LR 3e-4, 132 epochs, patience 20, seed 0 | reserved; unmeasured |
 | `CACHE42_val-vast-trk22_832_b16_fresh_s0` | DET20 at **832 px** + fresh DIR15, NMS IoU 0.3, confidence 0.01; validation only | reserved |
 | `TRK32_vast-trk22_832_b16_fresh_s0` | CACHE42, frozen TRK22 parameters, source snapshots; independent fresh training | reserved; validation HOTA unmeasured |
+| `DET21_vast-640_b16_dir14_s0` | Generic YOLO11l, corrected data, 640 px, batch 16, 60 epochs, patience 15, seed 0; fixed DIR14 | reserved 2026-12-12 for matched resolution baseline |
+| `CACHE43_val-vast-640_b16_dir14_s0` | DET21 at 640 px + DIR14, NMS IoU 0.3, confidence 0.01; validation only | reserved |
+| `TRK33_vast-640_b16_dir14_s0` | CACHE43, frozen TRK22 parameters; DIR14 file hashes pinned in manifest | reserved; validation HOTA unmeasured |
+| `DET22_vast-832_b16_dir14_s0` | DET21 recipe at 832 px, batch 16, same generic initialization and seed; fixed DIR14 | reserved 2026-12-12 for requested high-resolution run |
+| `CACHE44_val-vast-832_b16_dir14_s0` | DET22 at 832 px + the same DIR14, NMS IoU 0.3, confidence 0.01; validation only | reserved |
+| `TRK34_vast-832_b16_dir14_s0` | CACHE44, frozen TRK22 parameters; DIR14 file hashes pinned in manifest | reserved; validation HOTA unmeasured |
 
 One row per experiment. Folder = `experiments/<stage>/<ID>_<description>/` (data: `data_prep/`). ★ = part of the current
 pipeline (`scripts/paths.py`). § = section in `RESEARCH_LOG.md`. All tracking numbers: **test split, 25 fps,

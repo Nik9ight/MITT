@@ -1,4 +1,4 @@
-"""Fresh cloud training: 640 px/batch 16 or 32; 832 px/batch 16. Validation only."""
+"""Cloud detector training at 640/832 px with fresh or reused direction weights. Validation only."""
 import argparse
 import hashlib
 import json
@@ -9,6 +9,7 @@ from pathlib import Path
 
 import paths
 from labels import load_labels, videos
+from restore_vast_direction import direction_inputs
 
 
 def digest(path):
@@ -64,13 +65,16 @@ def main():
     ap.add_argument("--det-batch", type=int, choices=sorted(paths.VAST_RUNS), default=16,
                     help="detector batch; 32 selects separate experiment IDs and starts from pretrained weights")
     ap.add_argument("--det-imgsz", type=int, choices=sorted({size for size, _ in paths.VAST_TRAIN_RUNS}), default=640,
-                    help="detector size; 832 requires batch 16; both models train fresh")
+                    help="detector size; 832 requires batch 16")
+    ap.add_argument("--reuse-dir14", action="store_true", help="reuse completed DIR14; train only a batch-16 detector")
     a = ap.parse_args()
     key = (a.det_imgsz, a.det_batch)
-    if key not in paths.VAST_TRAIN_RUNS:
-        ap.error(f"Unregistered detector size/batch {key}; 832 px requires batch 16")
+    runs = paths.VAST_REUSE_RUNS if a.reuse_dir14 else paths.VAST_TRAIN_RUNS
+    if key not in runs:
+        ap.error(f"Unregistered detector size/batch {key}; 832 px and DIR14 reuse require batch 16")
     preflight()
-    names = paths.VAST_TRAIN_RUNS[key]
+    names = runs[key]
+    reused = direction_inputs() if a.reuse_dir14 else None
     training = dict(detector_imgsz=a.det_imgsz, detector_batch=a.det_batch, direction_batch=32)
     print(f"Detector size: {a.det_imgsz}; batch: {a.det_batch}; tracking output: {names['track']}", flush=True)
     root = paths.track_exp(names["track"])
@@ -91,14 +95,17 @@ def main():
                     environment_sha256=digest(paths.VAST_SETUP / "environment.txt"),
                     trackeval_sha256={str(p.relative_to(paths.TRACKEVAL)): digest(p)
                                       for p in sorted((paths.TRACKEVAL / "trackeval").rglob("*.py"))})
+    if reused:
+        manifest["direction_source"] = reused
+        print(f"Reusing {names['direction']}; direction training will be skipped", flush=True)
     record = root / "manifest.json"
     if a.resume:
         if not record.is_file() or json.loads(record.read_text()) != manifest:
             raise RuntimeError("Resume needs the same dataset path, source, environment, weights and run manifest.")
     else:
-        for folder in (root, det, direction, cache):
+        for folder in [root, det, cache] + ([] if reused else [direction]):
             if folder.exists():
-                raise FileExistsError(f"Refusing to reuse {folder}. Use --resume with the same size/batch or register new experiment IDs in paths.py.")
+                raise FileExistsError(f"Refusing to reuse {folder}. Use --resume with the same size/batch/direction mode or register new experiment IDs in paths.py.")
         root.mkdir(parents=True)
         record.write_text(json.dumps(manifest, indent=2) + "\n")
 
@@ -125,10 +132,14 @@ def main():
         train("detector", det, det / "weights" / "last.pt", det / "weights" / "best.pt", [
             "--model", model, "--data", dataset / "cholectrack20.yaml", "--name", names["det"],
             "--imgsz", a.det_imgsz, "--batch", a.det_batch, "--epochs", "60", "--patience", "15", "--seed", "0"], a.resume)
-        train("direction", direction, direction / "ckpt.pt", direction / "best.pt", [
-            "--name", names["direction"], "--pad", "0.5", "--resize", "letterbox", "--batch", "32",
-            "--epochs", "132", "--patience", "20", "--lr", "0.0003", "--workers", "8",
-            "--balance", "within_class", "--weight-cap", "10", "--attn", "global", "--seed", "0"], a.resume)
+        if reused:
+            if direction_inputs() != reused:
+                raise RuntimeError("DIR14 changed during detector training")
+        else:
+            train("direction", direction, direction / "ckpt.pt", direction / "best.pt", [
+                "--name", names["direction"], "--pad", "0.5", "--resize", "letterbox", "--batch", "32",
+                "--epochs", "132", "--patience", "20", "--lr", "0.0003", "--workers", "8",
+                "--balance", "within_class", "--weight-cap", "10", "--attn", "global", "--seed", "0"], a.resume)
         cache_inputs = dict(detector_sha256=digest(det / "weights" / "best.pt"),
                             direction_sha256=digest(direction / "best.pt"), imgsz=a.det_imgsz, nms_iou=0.3)
         cache_record = cache / "inputs.json"
@@ -148,11 +159,15 @@ def main():
         from run_hbgm import default_caches, run_config
         caches = {**default_caches(), "val": names["cache"]}
         score, _ = run_config("val", "TRK22_fixed", selection["pipeline_params"], root=root, procs=2, caches=caches)
+        if reused and direction_inputs() != reused:
+            raise RuntimeError("DIR14 changed during validation")
         summary = dict(names=names, training=training, split="val", mean_HOTA=score["mean_HOTA"],
                        original_TRK22_val=selection["winner_val"],
                        note=f"Fresh YOLO11l at {a.det_imgsz} px/batch {a.det_batch}; "
-                            "fresh direction model with DIR02 recipe; "
+                            f"direction {'reused DIR14' if reused else 'fresh DIR02 recipe'}; "
                             "fixed TRK22; numerical equality is not assumed.")
+        if reused:
+            summary["direction_source"] = reused
     finally:
         command("dataset_snapshot.py", after)
         command("dataset_snapshot.py", before, after)
@@ -162,7 +177,7 @@ def main():
         (root / "summary.json").write_text(json.dumps(summary, indent=2) + "\n")
         message = (f"\nCloud reproduction completed ({stamp}): {names['det']} + {names['direction']}, "
                    f"detector {a.det_imgsz} px/batch {a.det_batch}, "
-                   "direction trained at batch 32, "
+                   f"direction {'reused DIR14' if reused else 'trained at batch 32'}, "
                    f"fixed TRK22 settings; validation mean HOTA {summary['mean_HOTA']:.4f}. "
                    f"Manifest/results: experiments/track/{names['track']}/. No test evaluation.\n")
         for doc in ("EXPERIMENTS.md", "RESEARCH_LOG.md"):

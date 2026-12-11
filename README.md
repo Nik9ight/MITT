@@ -247,6 +247,48 @@ Results: `experiments/track/TRK32_vast-trk22_832_b16_fresh_s0/summary.json`.
 Weights: `experiments/det/DET20_vast-trk22_832_b16_fresh_s0/weights/best.pt` and
 `experiments/dir/DIR15_vast-trk22_832_b16_fresh_s0/best.pt`.
 
+### Reuse DIR14 from S3 for a detector-resolution experiment
+
+After cloning the updated code, configuring the environment and downloading train/validation data as above,
+restore the completed direction estimator on the new GPU. If the repository is already cloned, update it
+with `git pull --ff-only` before starting a run. The downloader uses the cloud instance's AWS credentials:
+
+```bash
+# Install AWS CLI and configure credentials if needed. Omit --configure when access already works.
+bash download_dataset_s3.sh --setup-only --configure
+python3 scripts/restore_vast_direction.py
+```
+
+The default search prefix is `s3://imran-cse499b/results/TRK30_vast-trk22_b32_s0/`. It finds the most recently
+uploaded DIR14 `best.pt`, then downloads that copy's `config.json` and `done.json`. Pass `--source` with a
+specific S3 backup prefix to choose one explicitly; `--profile` and `--region` are also supported.
+An incomplete newest backup is an error, not a reason to silently use an older checkpoint.
+Only those three files are downloaded into `experiments/dir/DIR14_vast-trk22_b32_s0/`.
+The helper records source URIs, ETags, sizes and SHA-256 hashes in `restore.json`, validates the recipe,
+and installs the folder after all downloads succeed. Existing files are checked and never replaced.
+It shares the setup/training lock. It does not download detector weights, caches, logs or test scores.
+
+Run the requested 832-px detector while keeping DIR14 fixed:
+
+```bash
+bash setup_vast.sh --skip-setup --reuse-dir14 --det-imgsz 832 --det-batch 16 \
+  --data /workspace/surgitrack_work/cholectrack20
+```
+
+This selects **DET22 / DIR14 / CACHE44 / TRK34**, trains only the detector, and reports validation HOTA.
+To isolate resolution, also run the matched **640-px, batch-16** baseline on the same GPU:
+
+```bash
+bash setup_vast.sh --skip-setup --reuse-dir14 --det-imgsz 640 --det-batch 16 \
+  --data /workspace/surgitrack_work/cholectrack20
+```
+
+That selects **DET21 / DIR14 / CACHE43 / TRK33**. Run the two sequentially in either order, keeping the code,
+dataset, generic weights and DIR14 files fixed. Compare detector validation mAP/recall and tracking HOTA;
+the earlier 640-px **batch-32** experiment alone does not isolate input resolution. A single seed is not a
+measurement of run-to-run variability. No test evaluation is performed by these commands.
+For resume, repeat the original command with `--resume`, including `--reuse-dir14` and the same size/batch.
+
 ### Final test of the completed batch-32 cloud run
 
 Use this only at the end of development when final test evaluation is requested. The user requested it on

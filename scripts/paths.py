@@ -50,6 +50,15 @@ VAST_TRAIN_RUNS[(832, 16)] = dict(
     det="DET20_vast-trk22_832_b16_fresh_s0", direction="DIR15_vast-trk22_832_b16_fresh_s0",
     cache="CACHE42_val-vast-trk22_832_b16_fresh_s0", track="TRK32_vast-trk22_832_b16_fresh_s0")
 # DET19 / CACHE41 / TRK31 remain reserved for the superseded DIR14-reuse plan; never reuse those IDs.
+# Matched detector-resolution experiments share the completed DIR14 checkpoint.
+VAST_REUSED_DIRECTION = VAST_RUNS[32]["direction"]
+VAST_DIRECTION_S3_PREFIX = "s3://imran-cse499b/results/TRK30_vast-trk22_b32_s0/"
+VAST_REUSE_RUNS = {
+    (640, 16): dict(det="DET21_vast-640_b16_dir14_s0", direction=VAST_REUSED_DIRECTION,
+                    cache="CACHE43_val-vast-640_b16_dir14_s0", track="TRK33_vast-640_b16_dir14_s0"),
+    (832, 16): dict(det="DET22_vast-832_b16_dir14_s0", direction=VAST_REUSED_DIRECTION,
+                    cache="CACHE44_val-vast-832_b16_dir14_s0", track="TRK34_vast-832_b16_dir14_s0"),
+}
 # User-requested final test of the batch-32 cloud run (2026-12-09).
 VAST_TEST_CACHES = {
     32: dict(test_dets="CACHE39_test-dets_DET18-nms03",

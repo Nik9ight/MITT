@@ -12,6 +12,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import vast_retrain
+from test_restore_vast_direction import direction_fixture
 
 SCRIPTS = Path(__file__).resolve().parent
 
@@ -267,6 +268,68 @@ class BatchSelectionTests(unittest.TestCase):
             from contextlib import redirect_stderr
             with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
                 self.run_main("--det-imgsz", "832", "--det-batch", "32")
+            preflight.assert_not_called()
+        self.commands.assert_not_called()
+
+    def test_reuse_dir14_trains_both_resolutions_without_touching_direction(self):
+        folder = vast_retrain.paths.DIR / vast_retrain.paths.VAST_REUSED_DIRECTION
+        direction_fixture(folder)
+        saved = {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in folder.iterdir()}
+        for size in (640, 832):
+            self.commands.reset_mock()
+            self.run_main("--reuse-dir14", "--det-imgsz", str(size), "--det-batch", "16")
+            calls = [c.args for c in self.commands.call_args_list]
+            self.assertFalse(any(c[0] == "train_direction.py" for c in calls))
+            det = next(c for c in calls if c[0] == "train_det.py")
+            self.assertEqual(det[det.index("--imgsz") + 1], size)
+            self.assertEqual(det[det.index("--batch") + 1], 16)
+            cache = next(c for c in calls if c[0] == "cache_val.py")
+            self.assertEqual(cache[cache.index("--est") + 1], folder.name)
+            self.assertEqual(cache[cache.index("--imgsz") + 1], size)
+            names = vast_retrain.paths.VAST_REUSE_RUNS[(size, 16)]
+            record = json.loads((vast_retrain.paths.TRACK / names["track"] / "manifest.json").read_text())
+            self.assertEqual(record["direction_source"], vast_retrain.direction_inputs())
+            self.commands.reset_mock()
+            self.run_main("--reuse-dir14", "--det-imgsz", str(size), "--resume")
+            self.assertFalse(any(c.args[0].startswith("train_") for c in self.commands.call_args_list))
+        self.assertEqual(saved, {p: (p.read_bytes(), p.stat().st_mtime_ns) for p in folder.iterdir()})
+
+    def test_reuse_missing_weights_cannot_start_detector(self):
+        with self.assertRaisesRegex(FileNotFoundError, "Missing DIR14 artifact"):
+            self.run_main("--reuse-dir14", "--det-imgsz", "832")
+        self.commands.assert_not_called()
+        names = vast_retrain.paths.VAST_REUSE_RUNS[(832, 16)]
+        self.assertFalse((vast_retrain.paths.TRACK / names["track"]).exists())
+
+    def test_reuse_resume_rejects_changed_direction_checkpoint(self):
+        folder = vast_retrain.paths.DIR / vast_retrain.paths.VAST_REUSED_DIRECTION
+        direction_fixture(folder)
+        self.run_main("--reuse-dir14", "--det-imgsz", "832")
+        (folder / "best.pt").write_bytes(b"other checkpoint")
+        self.commands.reset_mock()
+        with self.assertRaisesRegex(RuntimeError, "same dataset path, source, environment"):
+            self.run_main("--reuse-dir14", "--det-imgsz", "832", "--resume")
+        self.commands.assert_not_called()
+
+    def test_reuse_rejects_checkpoint_change_during_detector_training(self):
+        folder = vast_retrain.paths.DIR / vast_retrain.paths.VAST_REUSED_DIRECTION
+        direction_fixture(folder)
+
+        def change(script, *args):
+            self.fake_command(script, *args)
+            if script == "train_det.py":
+                (folder / "best.pt").write_bytes(b"changed during training")
+
+        self.commands.side_effect = change
+        with self.assertRaisesRegex(RuntimeError, "DIR14 changed during detector training"):
+            self.run_main("--reuse-dir14", "--det-imgsz", "832")
+        self.assertFalse(any(c.args[0] in ("train_direction.py", "cache_val.py") for c in self.commands.call_args_list))
+
+    def test_reuse_rejects_batch32_before_dataset_access(self):
+        from contextlib import redirect_stderr
+        with patch.object(vast_retrain, "preflight") as preflight, redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                self.run_main("--reuse-dir14", "--det-batch", "32")
             preflight.assert_not_called()
         self.commands.assert_not_called()
 
