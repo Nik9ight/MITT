@@ -11,6 +11,8 @@ of both models, with no dependency on the batch-32 run. The active preset is DET
 The earlier DIR14-reuse plan (DET19 / CACHE41 / TRK31) was superseded before launch; its IDs remain reserved.
 On 2026-12-12 the user chose to download and reuse DIR14 from S3 for studying input resolution.
 `--reuse-dir14` selects new batch-16 presets at 640 and 832 px; the fresh-direction presets remain available.
+Workflow update 2026-12-12: `setup_vast.sh --setup-only` can overlap with dataset downloading in the same
+checkout; training still requires both to finish. Experiment IDs, recipes and results are unchanged.
 
 | ID | Inputs and fixed settings | Status |
 |---|---|---|

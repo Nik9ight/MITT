@@ -33,9 +33,10 @@ ZIP mode reuses identical extracted files and refuses to overwrite different exi
 ZIP64, CRC and optional SHA-256 upload metadata are checked. Unsafe ZIP paths/symlinks are rejected.
 Allow space for both the ZIP and extracted data. Archives are retained after extraction.
 In --loose mode, reruns sync new/changed files. Do not run while training uses this dataset.
+May run alongside setup_vast.sh --setup-only; system-package installation is serialized.
 No uploads, S3 writes, or deletion of local-only files. Training/ and Validation/ go directly under --dest.
 Missing AWS CLI is installed locally under .vast/; Ubuntu/Debian root/sudo is needed only
-if curl, unzip, python3 or flock is missing. No GPU or training environment is required.
+if curl, unzip or python3 is missing. Requires flock (util-linux); no GPU or training environment is required.
 USAGE
 }
 
@@ -88,9 +89,24 @@ PREFIX="${BUCKET_AND_PREFIX#*/}"
 
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 TOOLS="$SCRIPT_DIR/.vast"
+command -v flock >/dev/null || fail 'flock is required; install util-linux before downloading.'
+# Reject an existing source directory containing this checkout before creating lock files.
+# The full Python path normalization below also handles new destinations after bootstrap.
+if [[ -d "$DEST" ]]; then
+    DEST="$(cd -- "$DEST" && pwd -P)"
+    [[ "$DEST" != / ]] || fail 'Refusing to use / as the dataset destination.'
+    case "$SCRIPT_DIR/" in
+        "$DEST/"*) fail 'The dataset destination must not contain the project or download script.' ;;
+    esac
+fi
+mkdir -p "$TOOLS"
+# Share the gate with setup-only, but exclude training and concurrent downloads.
+exec 9> "$TOOLS/run.lock"
+flock -s -n 9 || fail 'Training, evaluation or another exclusive operation is running in this project.'
+exec 8> "$TOOLS/download.lock"
+flock -n 8 || fail 'Another download is already running in this project.'
 NEEDED=()
 command -v python3 >/dev/null || NEEDED+=(python3)
-command -v flock >/dev/null || NEEDED+=(util-linux)
 if ! command -v aws >/dev/null && [[ ! -x "$TOOLS/bin/aws" ]]; then
     command -v curl >/dev/null || NEEDED+=(curl ca-certificates)
     command -v unzip >/dev/null || NEEDED+=(unzip)
@@ -103,20 +119,21 @@ if ((${#NEEDED[@]})); then
         sudo -n true || fail 'Need passwordless sudo for missing system packages.'
         SUDO=(sudo -n)
     fi
-    "${SUDO[@]}" apt-get update
-    "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${NEEDED[@]}"
+    (
+        exec 7> "$TOOLS/apt.lock"
+        printf 'Waiting for system-package installation lock...\n'
+        flock 7
+        "${SUDO[@]}" apt-get update
+        "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends "${NEEDED[@]}"
+    )
 fi
 
-# Resolve paths before writing anything. Do not place scripts/logs inside the source dataset.
+# Normalize the destination before transfer. Keep scripts/logs outside the source dataset.
 DEST="$(python3 -c 'from pathlib import Path; import sys; print(Path(sys.argv[1]).expanduser().resolve())' "$DEST")"
 [[ "$DEST" != / ]] || fail 'Refusing to use / as the dataset destination.'
 case "$SCRIPT_DIR/" in
     "$DEST/"*) fail 'The dataset destination must not contain the project or download script.' ;;
 esac
-mkdir -p "$TOOLS"
-# Shared with setup_vast.sh when both scripts are in the same project.
-exec 9> "$TOOLS/run.lock"
-flock -n 9 || fail 'Setup, training or another download is already running in this project.'
 LOG="$TOOLS/download-$(date -u +%Y%m%dT%H%M%SZ)-$$.log"
 exec > >(tee -a "$LOG") 2>&1
 trap 'printf "Download/setup failed at line %s (exit %s). Log: %s\n" "$LINENO" "$?" "$LOG" >&2' ERR

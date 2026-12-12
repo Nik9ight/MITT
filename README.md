@@ -233,7 +233,10 @@ bash setup_vast.sh --skip-setup --det-imgsz 832 --det-batch 16 \
 ```
 
 Use `--configure` to enter AWS credentials on the new instance; omit it if AWS access is already configured.
-Setup and download must finish before starting training. For an interruption after a checkpoint has been
+You can run `bash setup_vast.sh --setup-only` and the dataset download in separate terminals at the same
+time, from the same checkout. Both require `flock` (install `util-linux` if missing). Their system-package
+installation steps wait for each other; environment installation and dataset transfer can then overlap.
+Both commands must finish before starting training. For an interruption after a checkpoint has been
 saved, resume the same experiment with unchanged code/settings:
 
 ```bash

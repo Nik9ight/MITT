@@ -2590,3 +2590,24 @@ as do Python compilation and Bash syntax/help/invalid-argument checks. Checks co
 partial/mismatched backups, existing-file preservation, unchanged hashes on rerun, both resolutions sharing
 DIR14 without direction training, missing or changed checkpoints, and resume guards. GPU training and HOTA
 remain unmeasured; actual S3 transfer requires working credentials.
+
+### Parallel environment setup and dataset download — 2026-12-12
+
+The user requested running `setup_vast.sh --setup-only` alongside `download_dataset_s3.sh` in separate
+terminals. These commands now share the project run lock, with separate exclusive locks preventing
+duplicate environment setups or downloads. Training, final evaluation and DIR14 restoration retain
+exclusive access to the run lock. The two scripts serialize their system-package installation steps
+using an additional lock released before Python environment setup or S3 transfer. They now require
+`flock` (util-linux) before bootstrap so locking applies before any package installation.
+
+Added offline process tests with real OS file locks and simulated system installers/AWS. They cover
+both launch orders, duplicate-job rejection, training exclusion, package-install serialization in both
+orders, lock release after failure, and rejection of dataset destinations containing the checkout.
+No experiment recipes or IDs changed; no source dataset, AWS account or GPU was accessed.
+
+Validation: Python 3.11.15 passes all 7 locking tests (`python3.11 -B scripts/test_vast_locks.py`),
+17 downloader tests, 18 training-workflow tests, 6 restoration tests and 13 final-evaluation workflow tests.
+Python compilation and Bash syntax/help checks pass. The shell integration tests ran outside the local
+macOS sandbox because its policy blocks `/dev/fd` logging redirection; all installers and AWS calls were
+simulated. HBGM regressions could not start because this local Python environment lacks NumPy.
+Actual Linux package installation, GPU setup and S3 transfer were not executed.

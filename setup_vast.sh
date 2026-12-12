@@ -16,6 +16,7 @@ Usage: bash setup_vast.sh --data /workspace/cholectrack20 [--det-imgsz 640|832] 
                   Keep Training/VID31/VID31.json: it supplies the corrected VID30 labels.
   --setup-only    Install system packages, Python 3.11.15, pinned requirements,
                   TrackEval and generic pretrained weights; do not train.
+                  May run alongside download_dataset_s3.sh in another terminal.
   --skip-setup    Use the previously installed project .venv311 environment.
   --det-batch N   Detector batch: 16 (default) or 32. Direction training always uses 32.
                   Batch 32 starts a separate experiment from generic pretrained weights.
@@ -26,7 +27,7 @@ Usage: bash setup_vast.sh --data /workspace/cholectrack20 [--det-imgsz 640|832] 
                   Keep --det-imgsz, --det-batch and --reuse-dir14 as when starting this run.
   --help          Print this help without installing anything.
 
-Requires Linux x86_64, an exposed NVIDIA GPU, internet access and root/passwordless sudo
+Requires Linux x86_64, flock (util-linux), an exposed NVIDIA GPU, internet access and root/passwordless sudo
 for apt packages during setup. The host supplies the NVIDIA driver; this script does not install it.
 The original batch-16 detector recipe ran on 12 GB VRAM. Batch 32 needs more memory.
 Both models train sequentially unless --reuse-dir14 is supplied.
@@ -96,6 +97,18 @@ trap 'printf "FAILED at line %s (exit %s). Log: %s\n" "$LINENO" "$?" "$LOG_FILE"
 printf 'Project: %s\nLog: %s\n' "$PROJECT_DIR" "$LOG_FILE"
 df -h "$PROJECT_DIR" /dev/shm
 
+# Setup-only and downloads share the gate; training/evaluation require exclusive access.
+# Keep a separate setup lock so two installers cannot change the environment together.
+command -v flock >/dev/null || fail 'flock is required; install util-linux before running setup.'
+exec 9> .vast/run.lock
+if (( SETUP_ONLY )); then
+    flock -s -n 9 || fail 'Training, evaluation or another exclusive operation is running in this project.'
+else
+    flock -n 9 || fail 'Setup, training or a download is running in this project.'
+fi
+exec 8> .vast/setup.lock
+flock -n 8 || fail 'Another setup process is running in this project.'
+
 if (( !SKIP_SETUP )); then
     command -v apt-get >/dev/null || fail 'Setup supports Ubuntu/Debian (apt-get).'
     SUDO=()
@@ -104,15 +117,18 @@ if (( !SKIP_SETUP )); then
         sudo -n true || fail 'Need passwordless sudo for system packages.'
         SUDO=(sudo -n)
     fi
-    "${SUDO[@]}" apt-get update
-    "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        ca-certificates curl git build-essential pkg-config ffmpeg libgl1 libglib2.0-0 \
-        libgomp1 libsm6 libxext6 tmux rsync unzip util-linux
+    (
+        # Serialize only system-package installation with the downloader's bootstrap.
+        exec 7> .vast/apt.lock
+        printf 'Waiting for system-package installation lock...\n'
+        flock 7
+        "${SUDO[@]}" apt-get update
+        "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl git build-essential pkg-config ffmpeg libgl1 libglib2.0-0 \
+            libgomp1 libsm6 libxext6 tmux rsync unzip util-linux
+    )
 fi
 
-command -v flock >/dev/null || fail 'flock is required (install util-linux or run setup).'
-exec 9> .vast/run.lock
-flock -n 9 || fail 'Another setup/training process is running in this project.'
 export UV_CACHE_DIR="$PROJECT_DIR/.vast/uv-cache"
 export UV_PYTHON_INSTALL_DIR="$PROJECT_DIR/.vast/python"
 export TORCH_HOME="$PROJECT_DIR/.vast/torch"
