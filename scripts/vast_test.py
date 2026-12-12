@@ -1,4 +1,4 @@
-"""Final 25-fps test evaluation of the completed batch-32 cloud run, using frozen TRK22 settings.
+"""Final 25-fps test evaluation of a registered cloud run, using its frozen TRK22 settings.
 
 Run only when final test evaluation is requested. Set SURGITRACK_DATA to the downloaded dataset.
 Re-running resumes preparation or displays the saved test result; completed test scores are never recomputed.
@@ -43,14 +43,23 @@ def command(script, *args):
     subprocess.run(argv, cwd=paths.WORK, check=True)
 
 
-def training_inputs(batch):
-    names = paths.VAST_RUNS[batch]
+def training_inputs(run):
+    # Integer batch selection is retained for the original `--det-batch 32` command.
+    exp = paths.VAST_RUNS[run]["track"] if isinstance(run, int) else run
+    recipe = paths.VAST_FINAL_TEST_RUNS[exp]
+    names = recipe["names"]
+    batch, imgsz = recipe["detector_batch"], recipe["detector_imgsz"]
     parent = paths.TRACK / names["track"]
     summary, manifest = read(parent / "summary.json"), read(parent / "manifest.json")
     if summary["split"] != "val" or summary["names"] != names or manifest["names"] != names:
         raise RuntimeError("Training summary/manifest does not match the selected cloud run")
-    if summary["training"]["detector_batch"] != batch or manifest["data"] != str(paths.DATA):
-        raise RuntimeError("Use the same detector batch and dataset path as training")
+    for record in (summary, manifest):
+        training = record.get("training", {})
+        # Older 640-px manifests predate the explicit resolution field.
+        if training.get("detector_batch") != batch or training.get("detector_imgsz", 640) != imgsz:
+            raise RuntimeError("Detector batch/resolution differs from the registered training run")
+    if manifest["data"] != str(paths.DATA):
+        raise RuntimeError("Use the same dataset path as training")
     selection = read(paths.TRACK / "TRK22_lost-sec_valsel/selection.json")
     params = manifest["pipeline_params"]
     if params != selection["pipeline_params"]:
@@ -64,15 +73,20 @@ def training_inputs(batch):
     direction = paths.DIR / names["direction"] / "best.pt"
     for folder in (det.parent.parent, direction.parent):
         read(folder / "done.json")
+    if recipe.get("reuse_direction"):
+        source = manifest.get("direction_source", {})
+        hashes = {name: digest(direction.parent / name) for name in ("best.pt", "config.json", "done.json")}
+        if source.get("direction") != names["direction"] or source.get("sha256") != hashes:
+            raise RuntimeError("Reused direction artifacts differ from the training manifest")
     val = paths.CACHE / names["cache"]
     recorded = read(val / "inputs.json")
-    expected = dict(detector_sha256=digest(det), direction_sha256=digest(direction), imgsz=640, nms_iou=0.3)
+    expected = dict(detector_sha256=digest(det), direction_sha256=digest(direction), imgsz=imgsz, nms_iou=0.3)
     if recorded != expected:
         raise RuntimeError("Weights do not match those used for completed validation")
     environment = subprocess.check_output([sys.executable, "-m", "pip", "freeze"])
     if hashlib.sha256(environment).hexdigest() != manifest["environment_sha256"]:
         raise RuntimeError("Python environment differs from the completed training environment")
-    caches = {**paths.VAST_TEST_CACHES[batch], "val": names["cache"]}
+    caches = {**recipe["caches"], "val": names["cache"]}
     inputs = dict(names=names, data=str(paths.DATA), weights=expected, params=params, caches=caches,
                   training_manifest_sha256=digest(parent / "manifest.json"),
                   training_summary_sha256=digest(parent / "summary.json"),
@@ -126,8 +140,9 @@ def show(result):
     print(f"Mean test HOTA: {result['mean_HOTA']:.4f} (25 fps)")
 
 
-def evaluate(batch, procs):
-    parent, det, val, inputs = training_inputs(batch)
+def evaluate(run, procs):
+    parent, det, val, inputs = training_inputs(run)
+    imgsz = inputs["weights"]["imgsz"]
     root = parent / "final_test"
     record = root / "manifest.json"
     if record.is_file():
@@ -179,11 +194,11 @@ def evaluate(batch, procs):
                     raise RuntimeError("OOB masks changed since cache preparation")
                 for key in ("test_dets", "test_dirfeat"):
                     preserve_incomplete(paths.CACHE / caches[key])
-                command("cache_dets.py", det, 640, "--conf", 0.01, "--iou", 0.3, "--out", caches["test_dets"])
+                command("cache_dets.py", det, imgsz, "--conf", 0.01, "--iou", 0.3, "--out", caches["test_dets"])
                 for vid, count in counts.items():
                     meta = read(paths.CACHE / caches["test_dets"] / f"{vid}.json")
                     if (meta["frames_decoded"] != count or meta["iou"] != 0.3 or meta["conf"] != 0.01
-                            or meta["imgsz"] != 640 or Path(meta["weights"]) != det):
+                            or meta["imgsz"] != imgsz or Path(meta["weights"]) != det):
                         raise RuntimeError(f"Invalid detection cache: {vid}")
                 command("cache_dirfeat.py", "--est", inputs["names"]["direction"], "--dets", caches["test_dets"],
                         "--out", caches["test_dirfeat"], "--procs", 1)
@@ -214,7 +229,11 @@ def evaluate(batch, procs):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--det-batch", type=int, choices=sorted(paths.VAST_TEST_CACHES), default=32)
+    selection = ap.add_mutually_exclusive_group()
+    selection.add_argument("--exp", choices=sorted(paths.VAST_FINAL_TEST_RUNS),
+                           help="completed tracking experiment to evaluate, e.g. TRK34_vast-832_b16_dir14_s0")
+    selection.add_argument("--det-batch", type=int, choices=sorted(paths.VAST_TEST_CACHES),
+                           help="legacy selector for the 640-px batch-32 run (default when --exp is omitted)")
     ap.add_argument("--procs", type=int, default=2, help="CPU tracking workers; direction inference uses one GPU worker")
     a = ap.parse_args()
     if a.procs < 1:
@@ -232,7 +251,7 @@ def main():
         os.environ["SURGITRACK_WORK"] = str(paths.WORK)
         os.environ["YOLO_CONFIG_DIR"] = str(paths.VAST_SETUP / "ultralytics")
         os.environ["TORCH_HOME"] = str(paths.VAST_SETUP / "torch")
-        evaluate(a.det_batch, a.procs)
+        evaluate(a.exp if a.exp else (a.det_batch or 32), a.procs)
 
 
 if __name__ == "__main__":

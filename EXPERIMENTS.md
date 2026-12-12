@@ -13,6 +13,8 @@ On 2026-12-12 the user chose to download and reuse DIR14 from S3 for studying in
 `--reuse-dir14` selects new batch-16 presets at 640 and 832 px; the fresh-direction presets remain available.
 Workflow update 2026-12-12: `setup_vast.sh --setup-only` can overlap with dataset downloading in the same
 checkout; training still requires both to finish. Experiment IDs, recipes and results are unchanged.
+The user supplied the completed TRK34 validation log: mean HOTA **61.9644**, dataset unchanged, and then
+requested final test evaluation. CACHE45/CACHE46 are reserved for this test; no held-out score is known yet.
 
 | ID | Inputs and fixed settings | Status |
 |---|---|---|
@@ -36,9 +38,11 @@ checkout; training still requires both to finish. Experiment IDs, recipes and re
 | `DET21_vast-640_b16_dir14_s0` | Generic YOLO11l, corrected data, 640 px, batch 16, 60 epochs, patience 15, seed 0; fixed DIR14 | reserved 2026-12-12 for matched resolution baseline |
 | `CACHE43_val-vast-640_b16_dir14_s0` | DET21 at 640 px + DIR14, NMS IoU 0.3, confidence 0.01; validation only | reserved |
 | `TRK33_vast-640_b16_dir14_s0` | CACHE43, frozen TRK22 parameters; DIR14 file hashes pinned in manifest | reserved; validation HOTA unmeasured |
-| `DET22_vast-832_b16_dir14_s0` | DET21 recipe at 832 px, batch 16, same generic initialization and seed; fixed DIR14 | reserved 2026-12-12 for requested high-resolution run |
-| `CACHE44_val-vast-832_b16_dir14_s0` | DET22 at 832 px + the same DIR14, NMS IoU 0.3, confidence 0.01; validation only | reserved |
-| `TRK34_vast-832_b16_dir14_s0` | CACHE44, frozen TRK22 parameters; DIR14 file hashes pinned in manifest | reserved; validation HOTA unmeasured |
+| `DET22_vast-832_b16_dir14_s0` | DET21 recipe at 832 px, batch 16, same generic initialization and seed; fixed DIR14 | training complete (user-provided log 2026-12-12); detector AP not inspected |
+| `CACHE44_val-vast-832_b16_dir14_s0` | DET22 at 832 px + the same DIR14, NMS IoU 0.3, confidence 0.01; validation only | completed (user-provided log) |
+| `TRK34_vast-832_b16_dir14_s0` | CACHE44, frozen TRK22 parameters; DIR14 file hashes pinned in manifest | val mean HOTA **61.9644**; intra/inter/vis **66.1 / 57.8 / 62.0** (rounded terminal values); dataset unchanged (user report) |
+| `CACHE45_test-dets_DET22-832-nms03` | DET22 at 832 px over all eight test videos at 25 fps, NMS IoU 0.3, confidence 0.01 | reserved 2026-12-12 for user-requested final test |
+| `CACHE46_test-dirfeat_DET22-832-nms03-DIR14` | Fixed DIR14 features for OOB-filtered CACHE45 detections | reserved; no test score yet |
 
 One row per experiment. Folder = `experiments/<stage>/<ID>_<description>/` (data: `data_prep/`). ★ = part of the current
 pipeline (`scripts/paths.py`). § = section in `RESEARCH_LOG.md`. All tracking numbers: **test split, 25 fps,

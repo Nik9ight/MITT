@@ -292,6 +292,48 @@ the earlier 640-px **batch-32** experiment alone does not isolate input resoluti
 measurement of run-to-run variability. No test evaluation is performed by these commands.
 For resume, repeat the original command with `--resume`, including `--reuse-dir14` and the same size/batch.
 
+### Final test of the completed 832-px run (TRK34)
+
+The user requested this after reporting completed TRK34 validation (mean HOTA 61.9644, dataset unchanged).
+The test runner now accepts `--exp TRK34_vast-832_b16_dir14_s0`: it uses DET22 at **832 px**, fixed DIR14,
+and the saved tracker parameters. CACHE45/CACHE46 are separate test caches; results are written to
+`experiments/track/TRK34_vast-832_b16_dir14_s0/final_test/summary.json`.
+
+On an existing cloud run, update just the test code and registry so the cloud's appended experiment
+records remain intact. Keep the source backup if you later need to resume a manifest-locked training run:
+
+```bash
+cd /workspace/surgitrack_work
+mkdir -p .vast
+tar -czf ".vast/source-before-trk34-test-$(date -u +%Y%m%dT%H%M%SZ).tar.gz" scripts
+git fetch origin
+git restore --source=origin/main -- scripts/paths.py scripts/vast_test.py scripts/test_vast_test.py
+
+# If Testing MP4s/JSONs have not been downloaded, fetch only those files (no ZIP or PNG frames).
+AWS=.vast/bin/aws
+[ -x "$AWS" ] || AWS=aws
+flock -n .vast/run.lock "$AWS" s3 sync \
+  s3://imran-cse499b/datasets/cholectrack20/Testing/ \
+  "$PWD/cholectrack20/Testing/" \
+  --exclude '*' --include '*.mp4' --include '*.json' --no-progress
+```
+
+After the download succeeds, run in a persistent terminal:
+
+```bash
+export SURGITRACK_DATA="$PWD/cholectrack20"
+export SURGITRACK_WORK="$PWD"
+set -o pipefail
+.venv311/bin/python -u -B scripts/vast_test.py --exp TRK34_vast-832_b16_dir14_s0 \
+  2>&1 | tee ".vast/test-trk34-$(date -u +%Y%m%dT%H%M%SZ).log"
+```
+
+The runner first reproduces the completed validation score, checks the reused direction hashes, training
+resolution, weights, environment and inference/tracking code, then scores the test set with frozen settings.
+Dataset snapshots, interrupted-cache recovery and the completed-score guard also apply. Do not use this
+test result for choosing detector resolution or other settings. `--det-batch 32` still selects the older
+TRK30 run; use the explicit TRK34 name for the 832-px model.
+
 ### Final test of the completed batch-32 cloud run
 
 Use this only at the end of development when final test evaluation is requested. The user requested it on

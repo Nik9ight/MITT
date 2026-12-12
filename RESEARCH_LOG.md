@@ -2611,3 +2611,24 @@ Python compilation and Bash syntax/help checks pass. The shell integration tests
 macOS sandbox because its policy blocks `/dev/fd` logging redirection; all installers and AWS calls were
 simulated. HBGM regressions could not start because this local Python environment lacks NumPy.
 Actual Linux package installation, GPU setup and S3 transfer were not executed.
+
+### TRK34 validation completed; final test requested — 2026-12-12
+
+The user supplied the terminal completion log for DET22 (832 px, batch 16) + fixed DIR14, CACHE44/TRK34.
+Reported validation HOTA: intraoperative 66.1, intracorporeal 57.8, visibility 62.0 (rounded terminal
+values), mean **61.9644**. Snapshot comparison: 22,711 files before/after, no additions, removals or
+size/mtime changes; DATASET UNCHANGED. The full remote records and detector AP have not been read locally.
+No matched 640-px/batch-16 validation score was supplied, so no resolution-effect conclusion is drawn.
+
+The user then explicitly requested the test command. Extended `vast_test.py` with experiment selection
+(`--exp TRK34_vast-832_b16_dir14_s0`) and registered CACHE45/CACHE46. The test cache runs DET22 at its
+832-px training size and uses DIR14; the runner checks the training manifest's direction file hashes and
+reproduces the saved validation HOTA before scoring. Existing dataset, environment/code provenance,
+interruption and no-repeat-scoring guards remain. The legacy batch-32 command retains TRK30/640-px behavior.
+README instructions update only source files on the cloud so automatically appended experiment logs are
+preserved, then download test MP4s/JSONs if needed. Held-out results must not guide resolution selection.
+
+Validation: Python 3.11.15 passes all 20 final-test workflow checks, 15 HBGM regressions and 18 cloud-training
+checks; compilation and CLI help pass. New checks cover explicit TRK34 selection, 832-px test caching,
+distinct caches, wrong-resolution rejection, reused-direction config provenance, and ambiguous selectors.
+No real test inference or scoring was performed during this code update.

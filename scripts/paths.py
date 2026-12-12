@@ -64,6 +64,15 @@ VAST_TEST_CACHES = {
     32: dict(test_dets="CACHE39_test-dets_DET18-nms03",
              test_dirfeat="CACHE40_test-dirfeat_DET18-nms03-DIR14"),
 }
+# Final tests are registered only when requested; select by tracking experiment to avoid ambiguity.
+VAST_FINAL_TEST_RUNS = {
+    VAST_RUNS[32]["track"]: dict(names=VAST_RUNS[32], detector_batch=32, detector_imgsz=640,
+                                caches=VAST_TEST_CACHES[32]),
+    VAST_REUSE_RUNS[(832, 16)]["track"]: dict(
+        names=VAST_REUSE_RUNS[(832, 16)], detector_batch=16, detector_imgsz=832, reuse_direction=True,
+        caches=dict(test_dets="CACHE45_test-dets_DET22-832-nms03",
+                    test_dirfeat="CACHE46_test-dirfeat_DET22-832-nms03-DIR14")),
+}
 VAST_ENV = WORK / ".venv311"
 VAST_SETUP = WORK / ".vast"
 
